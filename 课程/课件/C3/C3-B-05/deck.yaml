@@ -4,6 +4,7 @@ meta:
   stage: B解题
   instructor: 牙膏学长
   duration: 47min
+  page_minutes: [1, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 0]
 slides:
   - type: cover
     kicker: 重邮802 数据结构代码课程

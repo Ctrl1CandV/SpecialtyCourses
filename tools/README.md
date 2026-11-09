@@ -6,31 +6,34 @@
 |---|---|
 | 题库查询/导出/导入 | `python tools/题库/tiku.py` |
 | 六套模拟卷交付核验 | `python tools/verify_exam_delivery.py` |
-| 当前C3与2027押题交付指纹核对 | `python -B tools/verify_current_delivery.py`；仅需Python标准库，不生成或覆盖课件/试卷 |
+| 当前C3与2027押题交付核对 | `python -B tools/verify_current_delivery.py`，用Python标准库只读检查现行讲稿、课件与动画清单、试卷及备课材料 |
 | 六套卷蓝图一致性核对 | `python tools/exam_blueprint.py` |
 | 冲刺合集PDF生成与代码验证 | `python -B tools/build_sprint_collection.py`；`python -B tools/verify_sprint_collection.py`（需要g++，可用`--compiler`指定路径） |
 | 旧设计种子验算（当前部分输入绑定已失效） | `verify_exam_seeds.py`；保留作历史核验来源，不自动重绑定 |
 | 六套卷成品及MD生成 | `build_exam_papers.py`、`build_exam_answers.py`及配图脚本 |
 | 登记新路径下的交付清单，不生成ZIP | `python tools/package_exam_delivery.py` |
-| 2027三套押题试卷、答案及逐题讲解源稿生成 | `python tools/build_2027_prediction.py`（`--render`输出临时预览，`--papers 1`选套） |
+| 2027三套押题试卷与答案生成 | `python tools/build_2027_prediction.py`（`--papers 1`选套；`--render`同时生成临时预览，仍会更新正式PDF与记录） |
+| C3与押题讲解的DeepSeek输入 | 参见[生成说明](../课程/DeepSeek讲稿生成/README.md)，现成输入随各课程保存 |
 | 去年三套押题答案生成 | `python tools/build_prediction_answers.py 一`（或二、三） |
 | 押题答案算法功能验证 | `python tools/verify_prediction_algorithms.py` |
 | 押题答案逐页渲染与边界检查 | `python tools/verify_prediction_layout.py 一`（或二、三） |
 | 去年机构三套模拟答案生成 | `python tools/build_institution_mock_answers.py 一`（或二、三） |
 | 模拟答案指纹、版面与六道C算法验算 | `python tools/verify_institution_mock_answers.py --render --algorithms`；算法验算需要GCC |
 | 通用PPT生成 | `render-pptx.js`；内容规范见[CONTENT-SPEC.md](CONTENT-SPEC.md) |
-| C3课件生成 | `../课程/课件/C3/维护/render_c3.mjs`，使用@oai/artifact-tool；C3不使用会覆盖课件的旧check.js |
+| C3候选课件生成 | `node 课程/课件/C3/维护/render_c3.mjs C3-A-01`，使用@oai/artifact-tool，候选和DeepSeek输入写入临时区 |
+| 分析候选课件的动画计划 | `python -B tools/anim_plan.py <候选.pptx> --verbose`，只读分析PPT，可用 `--json` 另存计划 |
+| 向候选副本写入动画 | `python -B tools/apply_anim.py <候选副本.pptx>` 会改写传入文件的动画，`--dry` 可先预览计划，`--only 5,7,9` 可限定页码 |
 | C2-B-pro旧构建来源和只读结构检查 | [c2b](c2b/)，先读[当前文件依据](../课程/课件/C2/C2-B-pro/当前文件依据.md) |
 | 主讲视频转写 | `transcribe.py` |
 
-`check.js`会调用渲染器覆盖PPT，不用于随意检查封存或手工修改课件。C2-B的旧构建检查结果不能替代当前手改成品和WPS实际放映。
+`check.js`会调用渲染器覆盖PPT。C3和已手改课件的版本核对使用对应只读工具。动画写入工具只对临时区候选副本使用，现行PPT中主讲已调整的动画以实际放映为准。
 
 ## 在另一台电脑继续维护
 
-PPT/PDF及可读讲稿已随仓库保存，可以直接打开审阅、录制。重建才需要相应工具：先在`tools/`运行`npm ci`安装lockfile中的Node依赖；2027押题PDF生成需要Python的reportlab、pypdf，预览另需pypdfium2，并使用Windows宋体/黑体。代码验算需要支持C++17的g++，优先读取`CXX`或PATH中的`g++`；C3另支持`C3_GXX`，均保留原本机路径作为最后兼容项。
+现行PPT、PDF和讲稿可直接打开审阅。重新生成候选时，在`tools/`运行`npm ci`安装锁定的Node依赖。2027押题PDF生成需要Python的reportlab、pypdf和Windows宋体、黑体，预览另需pypdfium2。代码验算需要支持C++17的g++，优先读取`CXX`或PATH中的`g++`，C3另支持`C3_GXX`。
 
-C3新PPT使用Codex随附的`@oai/artifact-tool`及Presentations技能，本次生成环境分别为`2.8.99`和`26.1020.11618`；`npm ci`不会安装这套运行库。新电脑有Codex时先通过工作区依赖工具查找本机运行库；按需设置`RUNTIME_NODE_MODULES`、`PRESENTATIONS_SKILL`、`C3_PYTHON`后运行C3专用生成器。未配置时可直接修改源稿并审阅已提交成品；不要用旧渲染器替代。单课指令与图示维护见[C3入口](../课程/课件/C3/README.md)。
+C3候选使用Codex随附的`@oai/artifact-tool`及Presentations技能。新电脑有Codex时，通过工作区依赖工具查找本机运行库，按需设置`RUNTIME_NODE_MODULES`、`PRESENTATIONS_SKILL`、`C3_PYTHON`。C3生成器只产出候选，`--publish`已禁用。需更改成品时，逐页比较并保留现行PPT的手工动画。 [C3维护入口](../课程/课件/C3/README.md)
 
-改题、改课后先执行对应数值/代码检查与逐页审阅，再更新成卷/成品核对记录；不要仅为消除差异而重写SHA-256。`.gitattributes`保留已审查源稿原字节，以避免跨电脑换行转换使指纹失配。
+改题、改课后先执行对应数值和代码检查、逐页审阅及讲稿同步，再更新核对记录。只读校验用于发现版本差异。逐击效果和讲解节奏另做人工放映检查。`.gitattributes`保留参与指纹核对的文件原字节，避免跨电脑换行转换使指纹失配。
 
 [project_paths.py](project_paths.py)集中定义业务目录并解析[目录迁移表](目录迁移.csv)中的历史出处。已审查JSON的内容哈希和原始路径不随搬家改写；新文档和新功能直接使用当前路径。临时编译、截图和中间产物写到`_tmp/`。

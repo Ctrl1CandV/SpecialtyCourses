@@ -395,6 +395,11 @@ async function main() {
   if (!file) { console.error('用法: node render-pptx.js <deck.yaml> [输出.pptx]'); process.exit(1); }
   const yamlPath = path.resolve(file);
   const outPath = process.argv[3] ? path.resolve(process.argv[3]) : path.join(path.dirname(yamlPath), path.basename(path.dirname(yamlPath)) + '.pptx');
+  const c3Dir = path.resolve(__dirname, '..', '课程', '课件', 'C3');
+  const fromC3 = path.relative(c3Dir, outPath);
+  if (fromC3 !== '..' && !fromC3.startsWith(`..${path.sep}`) && !path.isAbsolute(fromC3)) {
+    throw new Error('现行 C3 课件包含录制动画，请使用 C3 专用生成器在临时区生成候选');
+  }
 
   const deck = yaml.load(fs.readFileSync(yamlPath, 'utf8'));
   const slides = deck.slides || [];

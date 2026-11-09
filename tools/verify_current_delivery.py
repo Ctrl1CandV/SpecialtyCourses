@@ -3,14 +3,19 @@
 Uses only Python's standard library. Does not rebuild or modify deliverables.
 An edited source/PPT/PDF is reported for review, never overwritten or re-signed.
 """
-from pathlib import Path
-from zipfile import ZipFile
 import hashlib
 import json
+from pathlib import Path
+import posixpath
 import re
 import sys
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+C3_NAMESPACES = {'p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
+                 'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}
+RELATIONSHIP_ID = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id'
 
 
 def read_json(path):
@@ -28,7 +33,51 @@ def check_hash(path, expected):
         raise ValueError(f'文件已改动或版本不一致：{path.relative_to(ROOT)}')
 
 
-def verify():
+def check_c3_presentation(path, pages, expected_animations):
+    ns = C3_NAMESPACES
+    with ZipFile(path) as package:
+        presentation = ElementTree.fromstring(package.read('ppt/presentation.xml'))
+        relationships = ElementTree.fromstring(package.read('ppt/_rels/presentation.xml.rels'))
+        slide_targets = {item.get('Id'): item.get('Target') for item in relationships
+                         if item.get('Type', '').endswith('/slide')}
+        slide_parts = []
+        for slide_id in presentation.findall('p:sldIdLst/p:sldId', ns):
+            target = slide_targets[slide_id.attrib[RELATIONSHIP_ID]]
+            part = target.lstrip('/') if target.startswith('/') else posixpath.normpath(f'ppt/{target}')
+            slide_parts.append(part)
+        declared_slides = {name for name in package.namelist()
+                           if re.fullmatch(r'ppt/slides/slide\d+\.xml', name)}
+        if len(slide_parts) != len(pages) or len(declared_slides) != len(pages) or set(slide_parts) != declared_slides:
+            raise ValueError(f'{path.stem}页数或页面引用与清单不符')
+
+        animations = {}
+        for (number, title, _), part in zip(pages, slide_parts):
+            slide = ElementTree.fromstring(package.read(part))
+            if title not in [item.text for item in slide.findall('.//a:t', ns)]:
+                raise ValueError(f'{path.stem} P{number} 的课件标题与讲稿不一致')
+            timing = slide.find('p:timing', ns)
+            if timing is not None:
+                shapes = {shape.get('id') for shape in slide.findall('.//p:cNvPr', ns)}
+                targets = {target.get('spid') for target in timing.findall('.//p:spTgt', ns)}
+                if not targets or not targets <= shapes:
+                    raise ValueError(f'{path.stem} P{number} 的动画目标无效')
+                animations[number] = sum(node.get('nodeType') == 'clickEffect'
+                                         for node in timing.findall('.//p:cTn', ns))
+        if animations != expected_animations:
+            raise ValueError(f'{path.stem}逐页点击动画与清单不符')
+
+        for name in package.namelist():
+            if not re.fullmatch(r'ppt/notesSlides/notesSlide\d+\.xml', name):
+                continue
+            note = ElementTree.fromstring(package.read(name))
+            for shape in note.findall('.//p:sp', ns):
+                placeholder = shape.find('p:nvSpPr/p:nvPr/p:ph', ns)
+                if placeholder is not None and placeholder.get('type') == 'body':
+                    if any((t.text or '').strip() for t in shape.findall('.//a:t', ns)):
+                        raise ValueError(f'{path.stem}的{name}仍有讲稿备注正文')
+
+
+def verify_c3():
     courses = ROOT / '课程/课件/C3'
     lessons = read_json(courses / '维护/成品核对.json')['lessons']
     expected_ids = ['C3-A-01', 'C3-A-02'] + [f'C3-B-{i:02}' for i in range(1, 8)]
@@ -38,22 +87,33 @@ def verify():
         ident = row['id']
         directory = courses / ident
         for name, key in [('deck.yaml', 'source_sha256'),
+                          ('备课资料.md', 'preparation_sha256'),
+                          ('DeepSeek输入.md', 'deepseek_sha256'),
                           (f'{ident}-讲稿.md', 'lecture_sha256'),
                           (f'{ident}.pptx', 'pptx_sha256')]:
             check_hash(directory / name, row[key])
         check_hash(ROOT / '课程/素材/底图.jpg', row['background_sha256'])
-        with ZipFile(directory / f'{ident}.pptx') as package:
-            count = sum(bool(re.fullmatch(r'ppt/slides/slide\d+\.xml', n))
-                        for n in package.namelist())
-            if count != row['pages']:
-                raise ValueError(f'{ident}页数与清单不符')
-    print(f'C3：9节、{sum(r["pages"] for r in lessons)}页，三件套与底图指纹一致。')
+        lecture = (directory / f'{ident}-讲稿.md').read_text(encoding='utf-8-sig')
+        pages = re.findall(r'^## P(\d+) (.+?)（(?:约(\d+)分钟|不口播)）[ \t]*$', lecture, re.M)
+        if [int(number) for number, _, _ in pages] != list(range(1, row['pages'] + 1)):
+            raise ValueError(f'{ident}讲稿页序与清单不符')
+        if f'{sum(int(minutes or 0) for _, _, minutes in pages)}min' != row['duration']:
+            raise ValueError(f'{ident}讲稿估时与清单不符')
+        check_c3_presentation(directory / f'{ident}.pptx', pages, row['animation_clicks'])
+    animated_pages = sum(len(row['animation_clicks']) for row in lessons)
+    clicks = sum(sum(row['animation_clicks'].values()) for row in lessons)
+    print(f'C3：9节、{sum(r["pages"] for r in lessons)}页，动画{animated_pages}页、{clicks}个点击组。课件、讲稿及备课资料指纹一致。')
+
+
+def verify():
+    verify_c3()
 
     base = ROOT / '试卷/2027押题卷'
     papers = read_json(base / '审查/成卷核对.json')['papers']
     if sorted(row['paper'] for row in papers) != [1, 2, 3]:
         raise ValueError('押题卷清单不是当前三套卷')
     total = 0
+    questions_by_paper = {}
     for row in papers:
         number = row['paper']
         source = base / '源稿' / f'第{number}套.json'
@@ -67,7 +127,8 @@ def verify():
             raise ValueError(f'卷{number}分值不符')
         if len({q['id'] for q in qs}) != len(qs):
             raise ValueError(f'卷{number}存在重复题号')
-        for kind in ('试卷', '答案', '讲解'):
+        questions_by_paper[number] = [(q['id'], q['points']) for q in qs]
+        for kind in ('试卷', '答案'):
             if not (base / '源稿' / kind / f'第{number}套{kind}.md').is_file():
                 raise ValueError(f'卷{number}缺少{kind}可读源稿')
         if len(row['outputs']) != 2:
@@ -81,7 +142,30 @@ def verify():
             if q.get('figure') and not (base / '源稿/配图' / f'{q["id"]}.svg').is_file():
                 raise ValueError(f'缺少配图：{q["id"]}')
         total += len(qs)
+    if list((base / '源稿/讲解').glob('*.md')):
+        raise ValueError('押题卷仍保留旧讲解稿')
     print(f'押题卷：3套、{total}题，题源与6份PDF指纹一致，各卷150分。')
+    teaching = ROOT / '课程/课件/2027押题讲解'
+    preparation = read_json(teaching / '备课材料核对.json')['papers']
+    if sorted(row['paper'] for row in preparation) != [1, 2, 3]:
+        raise ValueError('押题讲解备课清单不是当前三套卷')
+    for row in preparation:
+        number = row['paper']
+        check_hash(base / '源稿' / f'第{number}套.json', row['source_sha256'])
+        check_hash(base / '成品/试卷' / f'重邮802押题卷第{number}套.pdf', row['student_sha256'])
+        check_hash(base / '成品/答案' / f'重邮802押题卷第{number}套参考答案.pdf', row['answer_sha256'])
+        check_hash(teaching / row['file'], row['sha256'])
+        lecture = teaching / '讲稿' / f'押题卷第{number}套-讲稿.md'
+        check_hash(lecture, row['lecture_sha256'])
+        headings = re.findall(r'^## (P\d+-I{1,3}V?\d{2})｜学生卷第\d+页｜(\d+)分[ \t]*$',
+                              lecture.read_text(encoding='utf-8-sig'), re.M)
+        if [(ident, int(points)) for ident, points in headings] != questions_by_paper[number]:
+            raise ValueError(f'押题卷第{number}套讲稿题序或分值与题源不符')
+    prompts = ROOT / '课程/DeepSeek讲稿生成'
+    for name in ('README.md', '主讲风格参考.md', 'C3逐页讲稿提示词.md', '押题PDF讲解提示词.md'):
+        if not (prompts / name).is_file():
+            raise ValueError(f'缺少DeepSeek生成资料：{name}')
+    print('押题讲解：3套讲稿的题序、分值及指纹相符，备课材料绑定当前题源与6份PDF。')
     archive = ROOT / '资料/历史参考/2026-10-04排版导出'
     records = read_json(archive / '存档核对.json')['files']
     for row in records:
@@ -93,6 +177,6 @@ def verify():
 if __name__ == '__main__':
     try:
         verify()
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, BadZipFile, ElementTree.ParseError) as error:
         print(f'核对失败：{error}', file=sys.stderr)
         sys.exit(1)

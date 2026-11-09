@@ -35,7 +35,7 @@ void record(const char*){ printed.push_back(-1); }
 ''']
 for id,q in questions.items():
     if q['section'] not in ['I','IV']: continue
-    if id in ['P1-I03','P2-I03','P3-I03']: continue
+    if id in ['P1-I03','P2-I03']: continue
     ns=id.replace('-','_')
     if q['section']=='IV': c='\n'.join(blocks(q['content'])+blocks(q['answer']))
     else: c='\n'.join(blocks(q['content']))
@@ -103,11 +103,39 @@ for(int run=0;run<600;++run){
  std::deque<int> q={2,5,1,4,3};out.clear();int step=1,dq=0,eq=0;
  while(!q.empty()){out.push_back(q.front());q.pop_front();++dq;for(int j=0;j<step&&!q.empty();++j){int x=q.front();q.pop_front();++dq;q.push_back(x);++eq;}++step;}
  assert((out==std::vector<int>{2,1,5,3,4})&&dq==15&&eq==10);++checks;
- std::vector<int>heap(1);int compares=0;
- for(int x:{8,3,6,1,5,2}){heap.push_back(x);int i=int(heap.size())-1;while(i>1){++compares;if(heap[i/2]<=x)break;heap[i]=heap[i/2];i/=2;}heap[i]=x;}
- assert((heap==std::vector<int>{0,1,3,2,8,5,6})&&compares==7);
- out.clear();for(int z=0;z<2;++z){out.push_back(heap[1]);int x=heap.back();heap.pop_back();int i=1;while(i*2<int(heap.size())){int j=i*2;if(j+1<int(heap.size())&&heap[j+1]<heap[j])++j;if(x<=heap[j])break;heap[i]=heap[j];i=j;}heap[i]=x;}
- assert((out==std::vector<int>{1,2})&&(heap==std::vector<int>{0,3,5,6,8}));++checks;
+}
+// Trace the exact four calls in P3-I03 and verify all links and counts.
+{
+ P3_I03::Node nodes[5]={{4,&nodes[1]},{7,&nodes[2]},{2,&nodes[3]},
+                       {9,&nodes[4]},{5,NULL}};
+ P3_I03::Node head={0,nodes};
+ const int keys[]={9,9,6,5}, counts[]={4,1,5,5};
+ const int expected[][5]={{9,4,7,2,5},{9,4,7,2,5},{9,4,7,2,5},{5,9,4,7,2}};
+ for(int i=0;i<4;++i){
+  assert(P3_I03::adjust(&head,keys[i])==counts[i]);
+  auto p=head.next;
+  for(int value:expected[i]){assert(p && p->data==value);p=p->next;}
+  assert(!p);++checks;
+ }
+}
+for(int n=0;n<=40;++n){
+ std::vector<P3_I03::Node> nodes(n);
+ std::vector<P3_I03::Node*> expected;
+ P3_I03::Node head={0,n ? nodes.data() : NULL};
+ for(int i=0;i<n;++i){
+  nodes[i]={i%7,i+1<n ? &nodes[i+1] : NULL};
+  expected.push_back(&nodes[i]);
+ }
+ for(int i=0;i<40;++i){
+  int key=int(rng()%9)-1;
+  auto found=std::find_if(expected.begin(),expected.end(),[&](auto p){return p->data==key;});
+  int count=int(found-expected.begin());
+  if(found!=expected.end()){++count;std::rotate(expected.begin(),found,found+1);}
+  assert(P3_I03::adjust(&head,key)==count);
+  auto p=head.next;
+  for(auto node:expected){assert(p==node);p=p->next;}
+  assert(!p);++checks;
+ }
 }
 {
  P1_I04::Node z[6]={{6,&z[1],&z[2]},{3,&z[3],NULL},{8,&z[4],&z[5]},{2,NULL,NULL},{7,NULL,NULL},{9,NULL,NULL}};

@@ -1,4 +1,4 @@
-"""Build the 2027 prediction papers, answer keys and recording notes.
+"""Build the 2027 prediction papers and answer keys.
 
 Authoritative sources are JSON files in 试卷/2027押题卷/源稿.
 Student PDFs read only content and figures, never answer/guide/basis fields.
@@ -57,6 +57,7 @@ def rich(value):
     value = html.escape(normalize(value))
     value = re.sub(r'`([^`]+)`', r'\1', value)
     value = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', value)
+    value = re.sub(r'D\^\((\d+)\)', r'D<super>(\1)</super>', value)
     return value.replace('\n', '<br/>')
 
 
@@ -70,6 +71,7 @@ def init():
 def styles():
     body = ParagraphStyle('body', fontName='PredSong', fontSize=10.5, leading=16,
                           wordWrap='CJK', spaceAfter=7, allowWidows=0, allowOrphans=0)
+    cell = ParagraphStyle('cell', parent=body, fontSize=9.2, leading=13.5, spaceAfter=0)
     return {
         'body': body,
         'title': ParagraphStyle('title', parent=body, fontName='PredHei', fontSize=16,
@@ -78,12 +80,14 @@ def styles():
                                   leading=19, spaceAfter=9, keepWithNext=True),
         'q': ParagraphStyle('q', parent=body, fontName='PredHei', keepWithNext=True, spaceBefore=6),
         'small': ParagraphStyle('small', parent=body, fontSize=9, leading=13),
-        'cell': ParagraphStyle('cell', parent=body, fontSize=9.2, leading=13.5, spaceAfter=0),
+        'cell': cell,
+        'cell_center': ParagraphStyle('cell_center', parent=cell, alignment=1),
+        'cell_header': ParagraphStyle('cell_header', parent=cell, alignment=1, fontName='PredHei'),
         'code': ParagraphStyle('code', parent=body, fontSize=9, leading=12, spaceAfter=8),
     }
 
 
-def blocks(text, st, table_padding=5):
+def blocks(text, st, table_padding=5, directed=False):
     lines = normalize(text).splitlines()
     out = []
     i = 0
@@ -111,20 +115,35 @@ def blocks(text, st, table_padding=5):
                 raise ValueError('Unequal table columns')
             if rows[0] == ['起点', '终点', '权值'] and len(rows) > 7:
                 edges = rows[1:]
-                packed = [['起点—终点', '权值'] * 3]
+                separator = '→' if directed else '—'
+                packed = [[f'起点{separator}终点', '权值'] * 3]
                 for start in range(0, len(edges), 3):
                     row = []
                     for edge in edges[start:start+3]:
-                        row.extend([edge[0]+'—'+edge[1], edge[2]])
+                        row.extend([separator.join(edge[:2]), edge[2]])
                     packed.append(row + [''] * (6-len(row)))
                 rows = packed
-            weights = [max(3, min(32, max(len(r[j]) for r in rows))) for j in range(len(rows[0]))]
+            column_lengths = [max(map(len, column)) for column in zip(*rows)]
+            weights = [max(3, min(32, length)) for length in column_lengths]
+            if rows[0][0] == '行起点／列终点':
+                weights[0] = max(weights[1:])
             widths = [WIDTH * w / sum(weights) for w in weights]
-            table = Table([[Paragraph(rich(c), st['cell']) for c in row] for row in rows],
-                          colWidths=widths, repeatRows=1, hAlign='LEFT')
+            if column_lengths[0] <= 8:
+                label_width = max(pdfmetrics.stringWidth(row[0], 'PredSong', 9.2)
+                                  for row in rows) + 12
+                if label_width > widths[0]:
+                    scale = (WIDTH - label_width) / (WIDTH - widths[0])
+                    widths = [label_width] + [width * scale for width in widths[1:]]
+            cells = [[Paragraph(rich(c), st['cell_header']) for c in rows[0]]]
+            cell_styles = [st['cell_center'] if length <= 8 else st['cell']
+                           for length in column_lengths]
+            for row in rows[1:]:
+                cells.append([Paragraph(rich(c), style) for c, style in zip(row, cell_styles)])
+            table = Table(cells, colWidths=widths, repeatRows=1, hAlign='LEFT')
             table.setStyle(TableStyle([
                 ('GRID',(0,0),(-1,-1),.4,colors.HexColor('#C9D1D8')),
-                ('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F5')),
+                ('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DEE8F1')),
+                ('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white, colors.HexColor('#F5F8FB')]),
                 ('VALIGN',(0,0),(-1,-1),'MIDDLE'),
                 ('TOPPADDING',(0,0),(-1,-1),table_padding),('BOTTOMPADDING',(0,0),(-1,-1),table_padding),
                 ('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),
@@ -165,13 +184,22 @@ def diagram(spec):
                 nodes[v] = (width / 2 + (width / 2 - 30) * math.cos(angle),
                             height / 2 + (height / 2 - 22) * math.sin(angle))
         edges = spec['edges']
+    edge_offsets = spec.get('edge_offsets', {})
     for edge in edges:
         a, b = edge[:2]
         x, y = nodes[a]; xx, yy = nodes[b]
         length = math.hypot(xx-x, yy-y)
         ux, uy = (xx-x)/length, (yy-y)/length
-        x += 13*ux; y += 13*uy; xx -= 13*ux; yy -= 13*uy
+        radius = 13
+        # Custom offsets shift arc endpoints along their node circles.
+        start, end = edge_offsets.get(f'{a}->{b}', (0, 0))
+        start_inset = math.sqrt(radius**2 - start**2)
+        end_inset = math.sqrt(radius**2 - end**2)
+        x += start_inset*ux + start*uy; y += start_inset*uy - start*ux
+        xx -= end_inset*ux - end*uy; yy -= end_inset*uy + end*ux
         d.add(Line(x,y,xx,yy,strokeColor=ink,strokeWidth=.8))
+        length = math.hypot(xx-x, yy-y)
+        ux, uy = (xx-x)/length, (yy-y)/length
         if spec.get('directed'):
             d.add(Polygon([xx,yy,xx-7*ux+3*uy,yy-7*uy-3*ux,
                            xx-7*ux-3*uy,yy-7*uy+3*ux],fillColor=ink,strokeColor=ink))
@@ -234,14 +262,14 @@ def validate(data):
         if q['section']=='III':
             assert not re.search('解释原因|证明|说明理由',q['content']),q['id']
     cmap=pdfmetrics.getFont('PredSong').face.charToGlyph
-    alltext=''.join(normalize(q[k]) for q in qs for k in ('content','answer','guide'))
+    alltext=''.join(normalize(q[k]) for q in qs for k in ('content','answer'))
     missing=sorted({c for c in alltext if ord(c)>32 and ord(c) not in cmap})
     assert not missing, f'Unsupported print glyphs {missing}'
 
 
 def make_md(data, kind):
     p=data['paper']
-    label={'试卷':'','答案':'参考答案','讲解':'逐题讲解稿'}[kind]
+    label='' if kind=='试卷' else '参考答案'
     lines=[f'# 2027考研重邮802押题卷 第{p}套 {label}'.rstrip(), '']
     if kind=='试卷':
         lines+=['满分150分，考试时间180分钟。四部分分值20、30、70、30分。',
@@ -254,17 +282,14 @@ def make_md(data, kind):
             current=q['section']; lines += ['## '+SECTIONS[current][0], '']
         lines += [f'### {q["number"]}（{q["points"]}分）', '']
         figure=[]
-        if q.get('figure') and kind in ('试卷','讲解'):
+        if q.get('figure') and kind=='试卷':
             from reportlab.graphics import renderSVG
             asset=BASE/'源稿'/'配图'/f'{q["id"]}.svg'
             asset.parent.mkdir(exist_ok=True)
             renderSVG.drawToFile(diagram(q['figure']),str(asset))
             figure=[f'![第{q["number"]}题示意图](../配图/{asset.name})','']
         if kind=='试卷': lines += [q['content'],'']+figure
-        elif kind=='答案': lines += [q['answer'],'']
-        else:
-            lines += ['**题目**',q['content'],'']+figure+['**讲解顺序**',q['guide'],'',
-                      '**参考作答**',q['answer'],'', '**备课出处**',q['basis'],'']
+        else: lines += [q['answer'],'']
     return '\n'.join(lines).rstrip()+'\n'
 
 
@@ -291,7 +316,8 @@ def build(data, kind):
             story.append(PageBreak())
         story.append(CondPageBreak(80))
         group=[Paragraph(f'{q["number"]}．（{q["points"]}分）',st['q'])]
-        group+=blocks(q['content'] if student else q['answer'],st,table_padding=5 if student else 4)
+        group+=blocks(q['content'] if student else q['answer'],st,table_padding=5 if student else 4,
+                      directed=q.get('figure', {}).get('directed', False))
         if student and q.get('figure'):
             group += [diagram(q['figure']),Spacer(1,8)]
         elif not student and q.get('answer_figure'):
@@ -344,10 +370,9 @@ def main():
         source=BASE/'源稿'/f'第{p}套.json';data=json.loads(source.read_text(encoding='utf-8-sig'))
         validate(data)
         entry={'paper':p,'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'outputs':[]}
-        for kind in ('试卷','答案','讲解'):
+        for kind in ('试卷','答案'):
             md=BASE/'源稿'/kind/f'第{p}套{kind}.md';md.parent.mkdir(parents=True,exist_ok=True)
             md.write_text(make_md(data,kind),encoding='utf-8')
-            if kind=='讲解': continue
             output,spaces=build(data,kind);reader=PdfReader(output)
             text='\n'.join(page.extract_text() or '' for page in reader.pages)
             if kind=='试卷':

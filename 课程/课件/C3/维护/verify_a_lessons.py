@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[4]
 base=root/'课程/课件/C3'
 parts=[]
 for id in ['C3-A-01','C3-A-02']:
-    md=(base/id/f'{id}-讲稿.md').read_text(encoding='utf-8')
+    md=(base/id/'备课资料.md').read_text(encoding='utf-8')
     parts.extend(re.findall(r'```cpp\n(.*?)\n```',md,re.S))
 source='\n'.join(parts)+r'''
 #include <cassert>

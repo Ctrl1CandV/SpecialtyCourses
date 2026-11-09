@@ -4,6 +4,7 @@ meta:
   stage: A冲刺补缺
   instructor: 牙膏学长
   duration: 49min
+  page_minutes: [1, 2, 2, 2, 2, 2, 3, 1, 2, 3, 2, 2, 2, 2, 1, 2, 2, 2, 3, 1, 1, 2, 2, 2, 2, 1, 0, 0]
 slides:
   - type: cover
     kicker: 重邮802 数据结构代码课程

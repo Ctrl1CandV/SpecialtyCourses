@@ -1,13 +1,17 @@
 /** C3 teaching decks. Native editable content, institutional background.
- * Usage: node 课程/课件/C3/维护/render_c3.mjs C3-A-01 [--publish]
+ * Usage: node 课程/课件/C3/维护/render_c3.mjs C3-A-01
  * Dependencies: bundled @oai/artifact-tool; tools/node_modules/js-yaml.
  * All previews/candidates/validator receipts stay under _tmp/c3_revision.
  */
 import fs from 'node:fs/promises';
+import {constants} from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {createHash} from 'node:crypto';
+if(process.argv.includes('--publish')){
+ console.error('C3 成品包含主讲调整的动画。此工具只生成候选文件，请核对后手工合入成品。');
+ process.exit(1);
+}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../..');
 const RUNTIME=process.env.RUNTIME_NODE_MODULES || path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules');
 process.env.RUNTIME_NODE_MODULES=RUNTIME;
@@ -135,14 +139,66 @@ function addBlocks(slide,blocks,lessonDir,tableOwners,page){
  }
  })();
 }
+function nestedMarkdown(text){
+ return text.trim().replace(/^(#{1,5})(?= )/gm,'$1#');
+}
+
+function describeBlock(block){
+ if(block.type==='bullets')return block.items.map(item=>`- ${item}`).join('\n');
+ if(block.type==='code')return ['```cpp',block.text.trimEnd(),'```'].join('\n');
+ if(block.type==='table'){
+  const row=values=>`| ${values.map(value=>String(value).replaceAll('|','\\|').replaceAll('\n','<br>')).join(' | ')} |`;
+  return [row(block.head),row(block.head.map(()=> '---')),...block.rows.map(row)].join('\n');
+ }
+ if(block.type==='diagram'){
+  const nodeNames=new Map(block.nodes.map(node=>[node.id,
+   block.nodes.some(other=>other.id!==node.id&&other.text===node.text)?`${node.text} [${node.id}]`:node.text,
+  ]));
+  const items=block.nodes.map(node=>`${nodeNames.get(node.id)}（横${node.x}%，纵${node.y}%${node.highlight?'，高亮':''}）`);
+  const edges=(block.edges||[]).map(edge=>`${nodeNames.get(edge.from)} ${edge.directed===false?'—':'→'} ${nodeNames.get(edge.to)}${edge.label?`（${edge.label}）`:''}${edge.highlight?'（高亮）':''}`);
+  const labels=(block.labels||[]).map(label=>`${label.text}（横${label.x}%，纵${label.y}%）`);
+  return [
+   `- 图中结点：${items.join('、')}`,
+   edges.length?`- 连线：${edges.join('、')}`:'',
+   labels.length?`- 图中标签：${labels.join('、')}`:'',
+   block.caption?`- 图注：${block.caption}`:'',
+  ].filter(Boolean).join('\n');
+ }
+ if(block.type==='image')return `- 配图：${block.alt||block.src}`;
+ return block.text;
+}
+
+async function buildDeepSeekInput(deck, preparation){
+ const {id,title,duration,page_minutes:minutes}=deck.meta;
+ if(!Array.isArray(minutes)||minutes.length!==deck.slides.length||
+    minutes.some(value=>!Number.isInteger(value)||value<0)||
+    `${minutes.reduce((sum,value)=>sum+value,0)}min`!==duration){
+  throw Error(`${id}: 逐页估时与页数或总时长不一致`);
+ }
+ const shared=path.join(ROOT,'课程/DeepSeek讲稿生成');
+ const [prompt,voice]=await Promise.all(['C3逐页讲稿提示词.md','主讲风格参考.md']
+  .map(name=>fs.readFile(path.join(shared,name),'utf8')));
+ const pages=deck.slides.map((slide,index)=>{
+  const time=minutes[index]===0?'参考页，不口播':`约${minutes[index]}分钟`;
+  const content=slide.type==='cover'
+   ? [slide.kicker,slide.title,slide.subtitle,slide.meta].filter(Boolean).map(line=>`- ${line}`).join('\n')
+   : [`页眉：${slide.kicker||deck.meta.stage}`,...(slide.blocks||[]).map(describeBlock)].filter(Boolean).join('\n\n');
+  return `### P${index+1} ${slide.title}（${time}）\n\n${content}`;
+ });
+ return [
+  `# ${id} ${title} DeepSeek输入`,
+  `对应课件 ${id}.pptx，共 ${deck.slides.length} 页，预计 ${duration.replace('min','')} 分钟。`,
+  nestedMarkdown(prompt),nestedMarkdown(voice),'## PPT 逐页内容',...pages,
+  nestedMarkdown(preparation),'',
+ ].join('\n\n');
+}
+
 async function build(id){
  if(!/^C3-[AB]-\d{2}$/.test(id))throw Error('Use one C3 lesson id');
  const dir=path.join(ROOT,'课程/课件/C3',id),source=path.join(dir,'deck.yaml');
  const deck=yaml.load(await fs.readFile(source,'utf8'));
- const manuscript=await fs.readFile(path.join(dir,`${id}-讲稿.md`),'utf8');
- const matches=[...manuscript.matchAll(/^## P(\d+) .*\r?\n([\s\S]*?)(?=^## |$(?![\s\S]))/gm)];
- const notes=new Map(matches.map(m=>[Number(m[1]),m[2].trim()]));
- if(notes.size!==deck.slides.length)throw Error(`Lecture/slide mismatch ${notes.size}/${deck.slides.length}`);
+ const preparation=await fs.readFile(path.join(dir,'备课资料.md'),'utf8');
+ const deepseek=await buildDeepSeekInput(deck,preparation);
  const run=path.join(ROOT,'_tmp/c3_revision',id,Date.now().toString());
  await fs.mkdir(path.join(run,'png'),{recursive:true});
  await fs.mkdir(path.join(run,'final'),{recursive:true});
@@ -161,7 +217,6 @@ async function build(id){
    await addBlocks(s,data.blocks||[],dir,tableOwners,i+1);
   }
   txt(s,String(i+1),W-95,646,45,25,17,{alignment:'right',color:C.gray});
-  s.speakerNotes.text=notes.get(i+1)||'';
  }
  const candidate=path.join(run,`${id}.candidate.pptx`),final=path.join(run,'final',`${id}.pptx`);
  await (await PresentationFile.exportPptx(p)).save(candidate);
@@ -169,29 +224,22 @@ async function build(id){
   const blob=await p.export({slide:p.slides.items[i],format:'png',scale:1.25});
   await fs.writeFile(path.join(run,'png',`slide-${String(i+1).padStart(2,'0')}.png`),new Uint8Array(await blob.arrayBuffer()));
  }
- const receipt=await finalizePresentation({workspaceDir:ROOT,candidatePath:candidate,finalPath:final,pythonExecutable:PY,
+ await finalizePresentation({workspaceDir:ROOT,candidatePath:candidate,finalPath:final,pythonExecutable:PY,
   integrityValidatorPath:path.join(SKILL,'container_tools/inspect_presentation_package_integrity.py'),
   layoutValidatorPath:path.join(SKILL,'container_tools/inspect_presentation_layout_geometry.py'),
   layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-bullet-geometry','--validate-heading-fit',...tableOwners.flatMap(n=>['--require-native-table-slide',String(n)])],
   explicitTotalSlideCount:deck.slides.length,requiredNativeTableOwnerSlides:tableOwners,
   fontPolicy:{basis:'design',families:[FONT,MONO],scriptFonts:{ea:FONT}},verifyArtifactToolImport:true,
-  receiptPath:path.join(run,'validation.json')});
+  receiptPath:path.join(run,'validation.json')}).catch(async error=>{
+   // The Windows sandbox may disallow publishing the already validated file by hard link.
+   if(process.platform!=='win32'||error.code!=='EPERM'||error.syscall!=='link'||
+      !error.dest||path.resolve(error.dest)!==final)throw error;
+   await fs.copyFile(candidate,final,constants.COPYFILE_EXCL);
+  });
  const manifest={id,pages:deck.slides.length,duration:deck.meta.duration,diagrams:deck.slides.filter(s=>s.blocks?.some(b=>b.type==='diagram')).length,
   tables:tableOwners,source:source,final,previews:path.join(run,'png'),validated:true};
+ await fs.writeFile(path.join(run,'DeepSeek输入.md'),deepseek);
  await fs.writeFile(path.join(ROOT,'_tmp/c3_revision',`${id}.latest.json`),JSON.stringify(manifest,null,2));
- if(process.argv.includes('--publish')){
-  await fs.copyFile(final,path.join(dir,`${id}.pptx`));
-  const indexFile=path.join(ROOT,'课程/课件/C3/维护/成品核对.json');
-  const index=JSON.parse(await fs.readFile(indexFile,'utf8').catch(()=>'{"lessons":[]}'));
-  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-  const entry={id,pages:deck.slides.length,duration:deck.meta.duration,diagram_pages:manifest.diagrams,
-   source_sha256:hash(await fs.readFile(source)),lecture_sha256:hash(await fs.readFile(path.join(dir,`${id}-讲稿.md`))),
-   pptx_sha256:hash(await fs.readFile(final)),background_sha256:hash(bg),
-   package_integrity:receipt.packageIntegrity.status,layout_findings:receipt.presentationLayout.finding_count,
-   note:'本次生成已通过结构与版面自动校验；修改后须重新逐页视觉审查。'};
-  index.lessons=[...index.lessons.filter(r=>r.id!==id),entry].sort((a,b)=>a.id.localeCompare(b.id));
-  await fs.writeFile(indexFile,JSON.stringify(index,null,2)+'\n');
- }
  console.log(JSON.stringify(manifest));
 }
 try{for(const id of process.argv.slice(2).filter(a=>!a.startsWith('--')))await build(id);}

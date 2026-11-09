@@ -60,8 +60,8 @@ def main():
  TMP.mkdir(parents=True,exist_ok=True)
  chunks=[CPP]
  for i in range(1,7):
-  path=BASE/f'C3-B-{i:02d}'/f'C3-B-{i:02d}-讲稿.md'
-  raw=path.read_text(encoding='utf-8').split('## 附录二 完整代码',1)[1].split('## 附录三',1)[0]
+  path=BASE/f'C3-B-{i:02d}'/'备课资料.md'
+  raw=path.read_text(encoding='utf-8')
   codes=re.findall(r'```cpp\n(.*?)\n```',raw,re.S)
   assert len(codes)>=2,(path,len(codes))
   code='\n'.join(codes)

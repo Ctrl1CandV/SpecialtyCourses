@@ -1,4 +1,4 @@
-"""独立读取 B07 现行讲稿代码，核验删除结果及表达式语法树语义。
+"""独立读取 B07 备课资料中的代码，核验删除结果及表达式语法树语义。
 
 仅在 _tmp/c3_revision/b07_independent 中写入编译和运行中间文件。
 参考结果来自逐项过滤及独立表达式解析器，不复用作者测试。
@@ -30,7 +30,7 @@ def compile_run(name, code):
 
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
-    md = (LESSON / 'C3-B-07-讲稿.md').read_text(encoding='utf-8')
+    md = (LESSON / '备课资料.md').read_text(encoding='utf-8')
     code = re.findall(r'```cpp\n(.*?)\n```', md, re.S)
     assert len(code) == 2
     assert compile_run('original_delete', code[0]) == '-3 -1 9'
