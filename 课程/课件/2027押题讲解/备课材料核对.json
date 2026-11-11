@@ -12,13 +12,13 @@
     },
     {
       "paper": 2,
-      "source_sha256": "795be1c6938ea68a58d46c7be7a62cdcd06ea5cfe1bc02bcf7549175eec80507",
-      "student_sha256": "b70787c080df7f368819aa5e40fbd808250fe9edd7dddbd0b6aa932254a9f8b6",
-      "answer_sha256": "d760bd12e31338ac89fbb07d646715517f2068405244821ffc8b1c861b23e0d0",
+      "source_sha256": "47709f6e81f6ecd963f030979df99be38f3b619ced193247b7d61f1363bda09f",
+      "student_sha256": "14dda6fe972c1148194c417411c4b696c411b9514d5cc229bf813fb399a3b1f7",
+      "answer_sha256": "0835ac9e0199ca699a072b3db6cd210f1af4fcc0642ccec4f7a63f7cec2fb669",
       "questions": 25,
       "file": "第2套-DeepSeek备课.md",
-      "sha256": "0dde127ead8939605a9902caefb98b803db4eda88bfcb28bc80e20d25d81ab91",
-      "lecture_sha256": "ba2241e637b496ba2bf4527cf6f33a55cd8375395cf8480d391361e2cecee405"
+      "sha256": "f1ea4b97e1bbaf6d30f2e6e55074292ccf54ebec7e8115b4e00649b2fbdcd9fb",
+      "lecture_sha256": "99ac3911a56e017085108048c11adf6e3ec773c6499136dd5af6b09858989bac"
     },
     {
       "paper": 3,

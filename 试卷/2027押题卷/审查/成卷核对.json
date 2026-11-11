@@ -116,12 +116,12 @@
     },
     {
       "paper": 2,
-      "source_sha256": "795be1c6938ea68a58d46c7be7a62cdcd06ea5cfe1bc02bcf7549175eec80507",
+      "source_sha256": "47709f6e81f6ecd963f030979df99be38f3b619ced193247b7d61f1363bda09f",
       "outputs": [
         {
           "file": "成品\\试卷\\重邮802押题卷第2套.pdf",
           "pages": 20,
-          "sha256": "b70787c080df7f368819aa5e40fbd808250fe9edd7dddbd0b6aa932254a9f8b6",
+          "sha256": "14dda6fe972c1148194c417411c4b696c411b9514d5cc229bf813fb399a3b1f7",
           "writing_spaces": [
             {
               "id": "P2-I01",
@@ -151,7 +151,7 @@
             {
               "id": "P2-II05-草算",
               "page": 6,
-              "height_mm": 106.3
+              "height_mm": 100.7
             },
             {
               "id": "P2-II10-草算",
@@ -228,7 +228,7 @@
         {
           "file": "成品\\答案\\重邮802押题卷第2套参考答案.pdf",
           "pages": 13,
-          "sha256": "d760bd12e31338ac89fbb07d646715517f2068405244821ffc8b1c861b23e0d0",
+          "sha256": "0835ac9e0199ca699a072b3db6cd210f1af4fcc0642ccec4f7a63f7cec2fb669",
           "writing_spaces": []
         }
       ]

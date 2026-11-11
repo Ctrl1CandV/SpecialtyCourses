@@ -4,6 +4,7 @@ Reads current JSON; does not import authoring/build helpers. Inputs come from
 question text and tree figure data. Assertions compare recomputed values with
 current answer text/tables. Run from any working directory with Python 3.
 """
+import ast
 from pathlib import Path
 import json,re,heapq,itertools
 from fractions import Fraction
@@ -27,6 +28,19 @@ def postfix(tokens):
   else:st.append(int(t));mx=max(mx,len(st))
  assert len(st)==1
  return st[0],mx
+
+
+def infix_postfix(expression):
+ """Use Python's expression parser to establish precedence and associativity."""
+ operators = {ast.Add: '+', ast.Sub: '-', ast.Mult: '*', ast.Div: '/'}
+
+ def visit(node):
+  if isinstance(node, ast.Constant) and type(node.value) is int:
+   return [str(node.value)]
+  assert isinstance(node, ast.BinOp) and type(node.op) in operators
+  return visit(node.left) + visit(node.right) + [operators[type(node.op)]]
+
+ return visit(ast.parse(expression, mode='eval').body)
 
 def genparse(s):
  pos=0
@@ -150,6 +164,11 @@ def fills(n):
    size=int(re.search(r'占(\d+)字节',c).group(1));base=int(re.search(r'地址为(\d+)',c).group(1));contains(q,str(base+offset*size)+'。')
   elif i==1:
    p=re.findall(r'A\[(-?\d+)\]\[(-?\d+)\]',c);lo=int(re.search(r'\[(-?\d+)\.\.b\]',c).group(1));ad=nums(re.search(r'分别为(\d+)与(\d+)',c).group());size=int(re.search(r'每元素(\d+)字节',c).group(1));width=(ad[1]-ad[0])//((int(p[1][0])-int(p[0][0]))*size);contains(q,f'列数{width}，b={lo+width-1}')
+  elif i==2 and n==2:
+   expression = re.search('“([^”]+)”', c).group(1)
+   tokens = infix_postfix(expression)
+   value, _ = postfix(tokens)
+   contains(q, '后缀表达式为“' + ' '.join(tokens) + f'”，值为{value}。')
   elif i==2:
    val,mx=postfix(re.search('“([^”]+)”',c).group(1).split());contains(q,f'{val}；{mx}。')
   elif i==3:
@@ -159,6 +178,17 @@ def fills(n):
     if op=='入队':assert size+num<cap;size+=num;rear=(rear+num)%cap
     else:assert size>=num;size-=num;front=(front+num)%cap
    contains(q,f'{front}，{rear}，{size}。')
+  elif i==4 and n==2:
+   pattern = re.search('“([^”]+)”', c).group(1)
+   optimized = [0]
+   for index in range(1, len(pattern)):
+    prefix = pattern[:index]
+    # Try all proper borders directly, discarding incompatible next characters.
+    candidates = [length + 1 for length in range(index)
+                  if prefix[:length] == prefix[index - length:]
+                  and pattern[length] != pattern[index]]
+    optimized.append(max(candidates, default=0))
+   contains(q, 'nextval数组为' + seq(optimized) + '。')
   elif i==4:
    pat=re.search('“([^”]+)”',c).group(1);ans=[0]
    for j in range(1,len(pat)):
@@ -174,18 +204,27 @@ def fills(n):
     if sum(2*x>total for x in layer)==leaf:possible.append(total)
    contains(q,f'{min(possible)}；{max(possible)}。')
   elif i==6 and n==2:
-   total=int(re.search(r'有(\d+)个结点',c).group(1));r=int(re.search(r'以编号(\d+)为根',c).group(1));desc=[]
-   for x in range(1,total+1):
-    y=x
-    while y>r:y//=2
-    if y==r:desc.append(x)
-   contains(q,f'{len(desc)}；{sum(2*x>total for x in desc)}。')
+   total = int(re.search(r'有(\d+)个结点', c).group(1))
+   root = int(re.search(r'以编号(\d+)为根', c).group(1))
+   pending = [(root, 1)]
+   subtree_height = nonleaves = 0
+   while pending:
+    node, level = pending.pop()
+    subtree_height = max(subtree_height, level)
+    children = [child for child in (2 * node, 2 * node + 1) if child <= total]
+    nonleaves += bool(children)
+    pending.extend((child, level + 1) for child in children)
+   contains(q, f'高度{subtree_height}层，非叶结点{nonleaves}个。')
   elif i==6:
    empty=int(re.search(r'共有(\d+)个空',c).group(1));right=int(re.search(r'右孩子空指针(\d+)个',c).group(1));two=int(re.search(r'度为2的结点有(\d+)个',c).group(1));leaf=two+1;leftonly=right-leaf;rightonly=empty-right-leaf;contains(q,f'{leftonly}；{rightonly}；{leaf}。')
   elif i==7 and n==1:
    total,edges=map(int,re.search(r'有(\d+)个结点、(\d+)条边',c).groups());left=int(re.search(r'有(\d+)个结点的左',c).group(1));contains(q,f'{total-edges}；{total-left}；{left+1}。')
   elif i==7 and n==2:
-   total,edges=map(int,re.search(r'有(\d+)个结点、(\d+)条边',c).groups());nullr=int(re.search(r'共有(\d+)个空右',c).group(1));nonleaf=(total-1)-(total-nullr);contains(q,f'{total-edges}；{nonleaf}；{total-nonleaf}。')
+   total, roots, parents = map(int, re.search(r'共有(\d+)个结点、(\d+)棵树，其中(\d+)个结点有孩子', c).groups())
+   # Each original nonleaf contributes one nonempty left pointer.
+   before = total - ((total - roots) - parents)
+   after = total - ((total - 1) - parents)
+   contains(q, f'连接前{before}个，连接后{after}个。')
   elif i==7:
    total=int(re.search(r'共有(\d+)个结点',c).group(1));d=nums(re.search(r'分别为(.*?)个，无',c).group(1));roots=total-sum((i+1)*x for i,x in enumerate(d));leaf=total-sum(d);nullr=sum(d)+1;contains(q,f'{roots}；{leaf}；{nullr}。')
   elif i==8 and n==3:
@@ -229,7 +268,13 @@ def fills(n):
     if maximum<=cap:count+=1
    contains(q,f'{count}种。')
   elif i==9 and n==2:
-   total=int(re.search(r'元素1～(\d+)',c).group(1));prefix=nums(re.search(r'依次为(.*?)，',c).group(1));count=sum(x[:2]==tuple(prefix) for x in all_stack(total));contains(q,f'{count}种。')
+   total = int(re.search(r'元素1～(\d+)', c).group(1))
+   position, value = map(int, re.search(r'第(\d+)个出栈元素固定为(\d+)', c).groups())
+   orders = {order for order in all_stack(total) if order[position - 1] == value}
+   counts = [sum(max(order[:position]) == largest for order in orders)
+             for largest in range(value, total + 1)]
+   contains(q, f'{len(orders)}种。')
+   contains(q, '+'.join(map(str, counts)) + f'={len(orders)}种。')
   elif i==9:
    target=nums(re.search(r'出栈序列\((.*?)\)',c).group(1));st=[];k=1;mx=0
    for x in target:
