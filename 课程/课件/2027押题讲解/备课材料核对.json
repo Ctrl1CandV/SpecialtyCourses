@@ -12,23 +12,23 @@
     },
     {
       "paper": 2,
-      "source_sha256": "4dca29e71a9c5398df0257635e101b6cb0bbdd66afa199d81b8c6ddd02699300",
-      "student_sha256": "104227d4fb8d26f19ed5ab004fdc9e48b171543fd3c3431bc44b1f42a1265bb3",
-      "answer_sha256": "f56cfb16eb5cc51bf75e7550dfbf92cf9d71a30d6ce9f50eaafd2f6a828d78b5",
+      "source_sha256": "795be1c6938ea68a58d46c7be7a62cdcd06ea5cfe1bc02bcf7549175eec80507",
+      "student_sha256": "b70787c080df7f368819aa5e40fbd808250fe9edd7dddbd0b6aa932254a9f8b6",
+      "answer_sha256": "d760bd12e31338ac89fbb07d646715517f2068405244821ffc8b1c861b23e0d0",
       "questions": 25,
       "file": "第2套-DeepSeek备课.md",
-      "sha256": "5c9e5b5369ba8349c5d5a37fc59c3270f3c76212155619b9855906e79404eb04",
-      "lecture_sha256": "17621a9089e108132a7093f43441f2a447b8a25dfa98a27fe21f06c2d12dd12a"
+      "sha256": "0dde127ead8939605a9902caefb98b803db4eda88bfcb28bc80e20d25d81ab91",
+      "lecture_sha256": "ba2241e637b496ba2bf4527cf6f33a55cd8375395cf8480d391361e2cecee405"
     },
     {
       "paper": 3,
-      "source_sha256": "124789b5f2a05e7b9d4980e285f3cc21b92fdd3a8ba28672952bc38272550678",
-      "student_sha256": "9b72f9a06b3b5c3bed349492d1c637880321199437a036f765fd9a29831dae6f",
-      "answer_sha256": "24661f506fea1f5f95385cdbbf9a2855b92eea55d9ed4552ea39c8373d67bd25",
+      "source_sha256": "9b1921cea17d65d67367defd58ebeec3f4135f04bc3d3c5c5bf65278ce33defb",
+      "student_sha256": "a912e0f0f17e23fb09a06f18d19e0bb1ecb4943fd37fd82a7a1e0b97e8cbd238",
+      "answer_sha256": "0fe336c3a300ee9f63f0283980da1f61ea622315de22548896d22cc0bf89fa32",
       "questions": 25,
       "file": "第3套-DeepSeek备课.md",
-      "sha256": "d6fa9f02ed043a95d7ac769249eb6fb9df139f20914b12120726b7901c220456",
-      "lecture_sha256": "e875df9343b0779127c360ecbd10a4766192a900693ec7fc542ba457fb398ecd"
+      "sha256": "548393697d948be1c8e056083c24fe629d96f73c1c43b663fd7c4db2893af72a",
+      "lecture_sha256": "0d736d76a4ae9cd43c57e96a6443ab604f5435191cea7b880eddf6316c11d339"
     }
   ]
 }

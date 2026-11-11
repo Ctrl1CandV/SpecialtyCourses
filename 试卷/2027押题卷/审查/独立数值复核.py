@@ -247,6 +247,10 @@ def fills(n):
   finish(q)
 
 def trees(n):
+ if n==2:
+  q=Q['P2-III01'];reconstruct_tree(q);finish(q);return
+ if n==3:
+  q=Q['P3-III01'];forest_conversion(q);finish(q);return
  q=Q[f'P{n}-III01'];f=q['figure'];ch=f['children'];ino=[];post=[]
  def dfs(u):
   if u is None:return
@@ -265,6 +269,8 @@ def trees(n):
  finish(q)
 
 def hashes(n):
+ if n==3:
+  q=Q['P3-III02'];chaining_updates(q);finish(q);return
  q=Q[f'P{n}-III02'];c=q['content'];m=int(re.search(r'表长(\d+)',c).group(1));keys=nums(re.search(r'依次插入\((.*?)\)',c).group(1));tab=[None]*m;total=0
  for k in keys:
   d=1+(k%11) if n==2 else 1;trace=[];i=0
@@ -289,6 +295,10 @@ def hashes(n):
  finish(q)
 
 def huffman(n):
+ if n==2:
+  q=Q['P2-III03'];prefix_assignment(q);finish(q);return
+ if n==3:
+  q=Q['P3-III03'];heap_operations(q);finish(q);return
  q=Q[f'P{n}-III03'];weights=nums(re.search(r'^\|频数\|(.+?)\|$',q['content'],re.M).group(1));heap=[(w,i,chr(97+i)) for i,w in enumerate(weights)];heapq.heapify(heap);serial=len(heap);merges=[]
  while len(heap)>1:
   a=heapq.heappop(heap);b=heapq.heappop(heap);merges.append((a[0],b[0],a[0]+b[0]));heapq.heappush(heap,(a[0]+b[0],serial,(a[2],b[2])));serial+=1
@@ -310,6 +320,8 @@ def rotate_left(t):v=t.r;t.r=v.l;v.l=t;return v
 def reprtree(t):return '∅' if t is None else str(t.k) if t.l is None and t.r is None else f'{t.k}({reprtree(t.l)},{reprtree(t.r)})'
 def depths(t,d=1):return [] if t is None else [(t.k,d)]+depths(t.l,d+1)+depths(t.r,d+1)
 def searchtrees(n):
+ if n==3:
+  q=Q['P3-III04'];bst_deletion(q);finish(q);return
  q=Q[f'P{n}-III04'];keys=nums(re.search(r'关键字\((.*?)\)',q['content']).group(1));events=[]
  def insert(t,k,balance):
   if t is None:return Node(k)
@@ -404,6 +416,10 @@ def shortest(n):
  finish(q)
 
 def aoe(n):
+ if n==2:
+  q=Q['P2-III06'];aoe_perturbation(q);finish(q);return
+ if n==3:
+  q=Q['P3-III06'];topology_updates(q);finish(q);return
  q=Q[f'P{n}-III06'];edges=table_edges(q['content']);verts=sorted(set(itertools.chain.from_iterable((u,v) for u,v,w in edges)));out={u:[] for u in verts};inc={u:[] for u in verts}
  for u,v,w in edges:out[u].append((v,w));inc[v].append((u,w))
  # For this small DAG, enumerate all source-sink paths instead of the author's forward/backward formula.
@@ -476,12 +492,379 @@ def sorts(n):
   contains(q,'→'.join(map(str,levels)));contains(q,f'共{len(levels)-1}趟')
  finish(q)
 
+def forest_conversion(q):
+    content = q['content']
+    roots = re.search(r'根从左至右依次为([A-Z、]+)', content).group(1).split('、')
+    forest = {root: descendants.split('，')
+              for root, descendants in re.findall(r'^\|([A-Z])\|([A-Z，]+)\|$', content, re.M)}
+    low, high = re.search(r'列出([A-Z])～([A-Z])', content).groups()
+    vertices = {chr(i) for i in range(ord(low), ord(high) + 1)}
+    all_children = list(itertools.chain.from_iterable(forest.values()))
+    assert len(all_children) == len(set(all_children))
+    assert not set(roots) & set(all_children)
+    assert set(roots) | set(all_children) == vertices
+    binary = {key: [None, None] for key in vertices}
+    for parent, children in forest.items():
+        binary[parent][0] = children[0]
+    for siblings in [roots, *forest.values()]:
+        for first, second in zip(siblings, siblings[1:]):
+            binary[first][1] = second
+    for key in sorted(vertices):
+        row(q, [key, *[child or 'NULL' for child in binary[key]]])
+
+    pre, post, forest_depths = [], [], {}
+
+    def visit_forest(key, depth):
+        assert key not in forest_depths, (q['id'], 'cycle or repeated child')
+        forest_depths[key] = depth
+        pre.append(key)
+        for child in forest.get(key, []):
+            visit_forest(child, depth + 1)
+        post.append(key)
+
+    for root in roots:
+        visit_forest(root, 1)
+    assert set(forest_depths) == vertices
+    binary_inorder, binary_depths = [], {}
+
+    def visit_binary(key, depth):
+        if key is None:
+            return
+        assert key not in binary_depths
+        binary_depths[key] = depth
+        left, right = binary[key]
+        visit_binary(left, depth + 1)
+        binary_inorder.append(key)
+        visit_binary(right, depth + 1)
+
+    visit_binary(roots[0], 1)
+    assert set(binary_depths) == vertices and post == binary_inorder
+    contains(q, '森林先根：' + seq(pre) + '。')
+    contains(q, '森林后根：' + seq(post) + '。')
+    contains(q, '二叉树中序：' + seq(binary_inorder))
+    leaves = sorted(key for key in vertices if binary[key] == [None, None])
+    contains(q, f'森林高度为{max(forest_depths.values())}，二叉树高度为{max(binary_depths.values())}，二叉树叶结点数为{len(leaves)}。')
+    contains(q, '二叉树叶结点为' + '、'.join(leaves) + '。')
+
+
+def reconstruct_tree(q):
+    content = q['content']
+    inorder = re.search(r'中序序列为([A-Z,]+)', content).group(1).split(',')
+    postorder = re.search(r'后序序列为([A-Z,]+)', content).group(1).split(',')
+    assert len(set(inorder)) == len(inorder) and sorted(inorder) == sorted(postorder)
+    parents, positions, children = {}, {}, {}
+
+    def build(ino, post, parent=None, index=1):
+        if not ino:
+            assert not post
+            return None
+        root = post[-1]
+        cut = ino.index(root)
+        node = Node(root)
+        parents[root] = parent
+        positions[root] = index
+        node.l = build(ino[:cut], post[:cut], root, index * 2)
+        node.r = build(ino[cut + 1:], post[cut:-1], root, index * 2 + 1)
+        children[root] = [node.l.k if node.l else None, node.r.k if node.r else None]
+        return node
+
+    tree = build(inorder, postorder)
+    contains(q, '`' + reprtree(tree) + '`')
+    preorder = [key for key, _ in depths(tree)]
+    contains(q, '先序：' + seq(preorder) + '。')
+    for key in inorder:
+        row(q, [key, parents[key] or 'NULL', *[child or 'NULL' for child in children[key]]])
+    for key, index in positions.items():
+        contains(q, f'{key}={index}')
+    targets = re.search(r'写出([A-Z])、([A-Z])的存储下标', content).groups()
+    for key in targets:
+        contains(q, f'{key}的下标为{positions[key]}')
+    contains(q, f'最小存储区长度为{max(positions.values())}')
+    holes = sorted(set(range(1, max(positions.values()) + 1)) - set(positions.values()))
+    contains(q, f'实际{len(inorder)}个结点，空闲下标为' + '、'.join(map(str, holes)))
+
+
+def prefix_assignment(q):
+    content = q['content']
+
+    def cells(label, text=content):
+        return re.search(r'^\|' + label + r'\|(.+)\|$', text, re.M).group(1).split('|')
+
+    chars = cells('字符')
+    weights = list(map(int, cells('频数')))
+    plans = {name: cells('方案' + name) for name in ('甲', '乙')}
+    assert len(chars) == len(set(chars)) == len(weights)
+    for name, codes in plans.items():
+        assert len(codes) == len(chars) and all(set(code) <= {'0', '1'} for code in codes)
+        prefix_free = all(not b.startswith(a) for i, a in enumerate(codes)
+                          for j, b in enumerate(codes) if i != j)
+        contains(q, name + ('是' if prefix_free else '不是') + '前缀编码')
+        if not prefix_free:
+            witnesses = [(chars[i], a, chars[j], b) for i, a in enumerate(codes)
+                         for j, b in enumerate(codes) if i != j and b.startswith(a)]
+            assert any(f'{c1}的码字{a}是{c2}的码字{b}的前缀' in q['answer']
+                       for c1, a, c2, b in witnesses), q['id']
+
+    stream = re.search(r'比特串([01]+)', content).group(1)
+    codes = plans['甲']
+    inverse = dict(zip(codes, chars))
+    decoded, segments, partial = [], [], ''
+    for bit in stream:
+        partial += bit
+        if partial in inverse:
+            decoded.append(inverse[partial])
+            segments.append(partial)
+            partial = ''
+    assert not partial
+    contains(q, '分割为' + '｜'.join(segments))
+    contains(q, '译得' + seq(decoded) + '。')
+    original_cost = sum(w * len(code) for w, code in zip(weights, codes))
+    contains(q, f'={original_cost}。')
+
+    # Exhaustive reassignment is independent of the answer's exchange argument.
+    costs = [sum(w * len(code) for w, code in zip(weights, perm))
+             for perm in itertools.permutations(codes)]
+    minimum = min(costs)
+    claimed = cells('重新分配', q['answer'])
+    assert sorted(claimed) == sorted(codes), q['id']
+    assert sum(w * len(code) for w, code in zip(weights, claimed)) == minimum, q['id']
+    contains(q, f'={minimum}，节省{original_cost}−{minimum}={original_cost - minimum}位')
+
+
+def heap_operations(q):
+    content = q['content']
+    heap = initial_sequence(content, r'层序为[（(]([^）)]+)[）)]')
+    assert all(heap[(i - 1) // 2] >= heap[i] for i in range(1, len(heap)))
+    operations = re.search(r'依次执行：(.*?)。', content).group(1).split('、')
+    removed = []
+    total = 0
+    for operation in operations:
+        comparisons = 0
+        if operation == '删除堆顶':
+            taken = heap[0]
+            removed.append(taken)
+            last = heap.pop()
+            if heap:
+                heap[0] = last
+            i = 0
+            while 2 * i + 1 < len(heap):
+                child = 2 * i + 1
+                if child + 1 < len(heap):
+                    comparisons += 1
+                    if heap[child + 1] > heap[child]:
+                        child += 1
+                comparisons += 1
+                if heap[i] >= heap[child]:
+                    break
+                heap[i], heap[child] = heap[child], heap[i]
+                i = child
+            label = ('第一', '第二', '第三')[len(removed) - 1] + '次删除堆顶'
+        else:
+            assert operation.startswith('插入'), operation
+            heap.append(int(operation[2:]))
+            i = len(heap) - 1
+            while i > 0:
+                parent = (i - 1) // 2
+                comparisons += 1
+                if heap[parent] >= heap[i]:
+                    break
+                heap[parent], heap[i] = heap[i], heap[parent]
+                i = parent
+            taken = '—'
+            label = operation
+        assert all(heap[(i - 1) // 2] >= heap[i] for i in range(1, len(heap)))
+        total += comparisons
+        row(q, [label, taken, seq(heap), comparisons])
+    contains(q, '取出顺序为' + '、'.join(map(str, removed)) + '。')
+    contains(q, f'总比较次数={total}。')
+
+
+def aoe_perturbation(q):
+    content = q['content']
+    source, sink = re.search(r'以([A-Z])为唯一源点、([A-Z])为唯一汇点', content).groups()
+    delayed = re.search(r'将活动([A-Z])→([A-Z])的工期延长', content).groups()
+    increment = int(re.search(r'若x=(\d+)', content).group(1))
+    edges = {(u, v): w for u, v, w in table_edges(content)}
+    paths = []
+
+    def visit(path):
+        if path[-1] == sink:
+            paths.append(path)
+            return
+        for u, v in edges:
+            if u == path[-1]:
+                assert v not in path, (q['id'], 'AOE有环')
+                visit(path + (v,))
+
+    def totals(changes):
+        return {path: sum(edges[e] + changes.get(e, 0) for e in zip(path, path[1:]))
+                for path in paths}
+
+    def critical(totals_by_path):
+        highest = max(totals_by_path.values())
+        return {'→'.join(path) for path, cost in totals_by_path.items() if cost == highest}
+
+    visit((source,))
+    original = totals({})
+    duration = max(original.values())
+    affected = [cost for path, cost in original.items() if delayed in zip(path, path[1:])]
+    max_extension = duration - max(affected)
+    fixed = totals({delayed: max_extension})
+    delayed_totals = totals({delayed: increment})
+
+    first, second, third = re.split(r'（[123]）', q['answer'])[1:]
+    for part, expected in [(first, critical(fixed)), (second, critical(delayed_totals))]:
+        routes = re.findall(r'[A-Z](?:→[A-Z])+', part)
+        actual = {route for route in routes if route.startswith(source + '→') and route.endswith('→' + sink)}
+        assert actual == expected, (q['id'], actual, expected)
+    assert f'原最短工期{duration}，x最大为{max_extension}。' in first, q['id']
+    assert f'最短工期{max(delayed_totals.values())}，' in second, q['id']
+    terminal_edges = re.findall(r'经([A-Z])→' + sink, re.search(r'^\|方案\|.*$', third, re.M).group(0))
+    restored = []
+    for plan, u, v, reduction in re.findall(r'([甲乙])仅将([A-Z])→([A-Z])缩短(\d+)', content):
+        revised = totals({delayed: increment, (u, v): -int(reduction)})
+        project_time = max(revised.values())
+        by_terminal = [max(cost for path, cost in revised.items() if path[-2] == end)
+                       for end in terminal_edges]
+        row(q, [plan, *by_terminal, project_time])
+        if project_time == duration:
+            restored.append(plan)
+    contains(q, '只有方案' + '、'.join(restored) + '能恢复原工期。')
+
+
+def chaining_updates(q):
+    content = q['content']
+    modulus = int(re.search(r'H\(k\)=k mod (\d+)', content).group(1))
+    data = re.search(r'^\|初始链\|(.*)\|$', content, re.M).group(1)
+    buckets = [nums(cell) for cell in data.split('|')]
+    assert len(buckets) == modulus and all(k % modulus == i for i, bucket in enumerate(buckets) for k in bucket)
+    operations = re.search(r'按顺序进行以下操作：(.*?)。', content).group(1)
+    for operation, value in re.findall(r'(查找|删除|插入)(\d+)', operations):
+        key = int(value)
+        i = key % modulus
+        bucket = buckets[i]
+        if operation == '查找':
+            found = key in bucket
+            inspected = bucket[:bucket.index(key) + 1] if found else bucket
+            row(q, [key, '→'.join(map(str, inspected)) or '无',
+                    '成功' if found else '失败', len(inspected)])
+        else:
+            if operation == '删除':
+                bucket.remove(key)
+            else:
+                assert key not in bucket
+                bucket.insert(0, key)
+            row(q, [operation + value, i, '→'.join(map(str, bucket)) or '空'])
+    counts = [len(bucket) for bucket in buckets]
+    row(q, ['最终链', *['→'.join(map(str, bucket)) or '空' for bucket in buckets]])
+    total = sum(counts)
+    comparisons = sum(k * (k + 1) // 2 for k in counts)
+    contains(q, f'成功ASL={comparisons}/{total}={comparisons / total:g}。')
+
+
+def bst_deletion(q):
+    content = q['content']
+    text = re.search(r'表示为(.*?)，', content).group(1)
+    tokens = re.findall(r'-?\d+|[(),∅]', text)
+    index = 0
+
+    def take():
+        nonlocal index
+        token = tokens[index]
+        index += 1
+        return token
+
+    def parse():
+        token = take()
+        if token == '∅':
+            return None
+        node = Node(int(token))
+        if index < len(tokens) and tokens[index] == '(':
+            take()
+            node.l = parse()
+            assert take() == ','
+            node.r = parse()
+            assert take() == ')'
+        return node
+
+    def delete(node, key):
+        if key < node.k:
+            node.l = delete(node.l, key)
+        elif key > node.k:
+            node.r = delete(node.r, key)
+        elif node.l is None:
+            return node.r
+        elif node.r is None:
+            return node.l
+        else:
+            node.k = min(value for value, _ in depths(node.r))
+            node.r = delete(node.r, node.k)
+        return node
+
+    tree = parse()
+    assert index == len(tokens)
+    snapshots = []
+    for key in nums(re.search(r'依次删除(.*?)，', content).group(1)):
+        tree = delete(tree, key)
+        snapshots.append(reprtree(tree))
+    claimed = re.findall(r'^`([^`]+)`$', q['answer'], re.M)
+    assert claimed == snapshots, (q['id'], claimed, snapshots)
+    for key in nums(re.search(r'分别查找(.*?)，', content).group(1)):
+        node = tree
+        visited = []
+        while node:
+            visited.append(node.k)
+            if node.k == key:
+                break
+            node = node.l if key < node.k else node.r
+        row(q, [key, '→'.join(map(str, visited)), '成功' if node else '失败'])
+    key_depths = depths(tree)
+    contains(q, f'成功ASL={sum(d for _, d in key_depths)}/{len(key_depths)}。')
+
+
+def topology_updates(q):
+    content = q['content']
+    low, high = re.search(r'顶点为([A-Z])～([A-Z])', content).groups()
+    vertices = {chr(code) for code in range(ord(low), ord(high) + 1)}
+    edges = set(re.findall(r'([A-Z])→([A-Z])', re.search(r'弧集为\{([^}]+)\}', content).group(1)))
+    predecessors = {v: {u for u, end in edges if end == v} for v in vertices}
+    remaining = set(vertices)
+    order = []
+    while remaining:
+        candidates = sorted(v for v in remaining if not predecessors[v] & remaining)
+        row(q, [len(order) + 1, seq(candidates), candidates[0]])
+        order.append(candidates[0])
+        remaining.remove(candidates[0])
+    contains(q, '最终拓扑序为' + seq(order) + '。')
+
+    def valid(sequence, arcs):
+        if len(sequence) != len(vertices) or set(sequence) != vertices:
+            return False
+        position = {vertex: i for i, vertex in enumerate(sequence)}
+        return all(position[u] < position[v] for u, v in arcs)
+
+    old = re.search(r'合法拓扑序([A-Z](?:,[A-Z])+)', content).group(1).split(',')
+    assert valid(old, edges), q['id']
+    for u, v in re.findall(r'([A-Z])→([A-Z])', re.search(r'独立加入([^，]+)', content).group(1)):
+        changed = edges | {(u, v)}
+        label, witness = re.search(rf'^\|{u}→{v}\|([^|]+)\|([^|]+)\|$', q['answer'], re.M).groups()
+        if valid(old, changed):
+            assert label == '这条原序仍合法' and witness == f'{u}原本排在{v}之前', (q['id'], u, v)
+        elif any(valid(candidate, changed) for candidate in itertools.permutations(vertices)):
+            assert label == '原序失效但仍有拓扑序' and valid(witness.split(','), changed), (q['id'], u, v)
+        else:
+            cycle = witness.split('→')
+            assert label == '成环而无拓扑序' and len(cycle) >= 2 and cycle[0] == cycle[-1], (q['id'], u, v)
+            assert set(zip(cycle, cycle[1:])) <= changed, (q['id'], witness)
+
+
 def main():
  for n in (1,2,3):
   fills(n);trees(n);hashes(n);huffman(n);searchtrees(n);shortest(n);aoe(n);sorts(n)
- assert len(PASSED)==51
+ assert len(PASSED)==51 and len(set(PASSED))==51
+ assert set(PASSED)=={qid for qid,q in Q.items() if q['section'] in ('II','III')}
  print('独立数值复核通过：三套卷全部30道填空和21道综合应用题。')
- print('覆盖：压缩下标/数组/后缀栈/队列/next/广义表/树森林计数/B与B+树/图度数、DFS、连通界与拓扑/堆/栈排列/折半；遍历线索/散列ASL/Huffman/AVL与BST/Floyd与Dijkstra/AOE/内部逐趟排序与外排段数、块I/O、置换选择。')
+ print('覆盖：压缩下标/数组/后缀栈/队列/next/广义表/树森林计数/B与B+树/图度数、DFS、连通界与拓扑/堆/栈排列/折半；遍历线索/中后序反建与三叉链表/森林转换/散列及链地址更新/前缀译码与码字重分配/堆混合操作/AVL与BST删除/Floyd与Dijkstra/AOE工期扰动/新增弧/内部排序与外排。')
  print('算法不导入命题或构建模块；每次读取当前JSON题面与答案。')
 
 if __name__=='__main__':main()

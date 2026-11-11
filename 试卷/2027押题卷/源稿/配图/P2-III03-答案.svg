@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="475.5590551181103" height="144" preserveAspectRatio="xMinYMin meet" viewBox="0 0 475 144" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="475.5590551181103" height="144"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-144)" style="clip-path: url(#clip)">
+		<g transform="">
+			<path d="M 225.331832,120.251018 L 137.33746,93.748982 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="175.93111282312265" y="108.83006030929148" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="177.93111282312265" y="110.83006030929148" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,221) scale(1,-1)">0</text>
+			<path d="M 113.753955,83.292261 L 79.580691,62.707739 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="90.3534032886904" y="74.42640279415946" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="92.3534032886904" y="76.42640279415946" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,152) scale(1,-1)">0</text>
+			<path d="M 136.025573,83.292261 L 170.198837,62.707739 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="146.7982851784542" y="67.57359720584054" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="148.7982851784542" y="69.57359720584054" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,139) scale(1,-1)">1</text>
+			<path d="M 250.227224,120.251018 L 338.221595,93.748982 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="288.82087660265023" y="101.16993969070852" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="290.82087660265023" y="103.16993969070852" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,206) scale(1,-1)">1</text>
+			<path d="M 339.533482,83.292261 L 305.360219,62.707739 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="316.1329308477455" y="74.42640279415946" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="318.1329308477455" y="76.42640279415946" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,152) scale(1,-1)">0</text>
+			<path d="M 285.921282,45.997097 L 274.305096,32.002903 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="272.7853726391598" y="39.55480852400977" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="274.7853726391598" y="41.55480852400977" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,83) scale(1,-1)">0</text>
+			<path d="M 302.527537,45.997097 L 314.143723,32.002903 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="301.0078135840417" y="34.44519147599023" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="303.0078135840417" y="36.44519147599023" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,72) scale(1,-1)">1</text>
+			<path d="M 361.8051,83.292261 L 395.978364,62.707739 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="372.5778127375093" y="67.57359720584054" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="374.5778127375093" y="69.57359720584054" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,139) scale(1,-1)">1</text>
+			<path d="M 398.811046,45.997097 L 387.19486,32.002903 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="385.6751364186874" y="39.55480852400977" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="387.6751364186874" y="41.55480852400977" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,83) scale(1,-1)">0</text>
+			<path d="M 415.417301,45.997097 L 427.033486,32.002903 Z" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<rect x="413.89757736356927" y="34.44519147599023" width="8.5" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="415.89757736356927" y="36.44519147599023" style="font-family: PredSong; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,72) scale(1,-1)">1</text>
+			<circle cx="237.77952755905514" cy="124" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="232.77952755905514" y="120.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,241) scale(1,-1)">根</text>
+			<circle cx="124.88976377952757" cy="90" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="122.38976377952757" y="86.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,173) scale(1,-1)">0</text>
+			<circle cx="68.44488188976379" cy="56" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="65.94488188976379" y="52.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,105) scale(1,-1)">a</text>
+			<circle cx="181.33464566929135" cy="56" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="178.83464566929135" y="52.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,105) scale(1,-1)">b</text>
+			<circle cx="350.6692913385827" cy="90" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="348.1692913385827" y="86.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,173) scale(1,-1)">1</text>
+			<circle cx="294.2244094488189" cy="56" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="289.2244094488189" y="52.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,105) scale(1,-1)">10</text>
+			<circle cx="266.001968503937" cy="22" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="263.501968503937" y="18.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,37) scale(1,-1)">c</text>
+			<circle cx="322.4468503937008" cy="22" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="319.9468503937008" y="18.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,37) scale(1,-1)">d</text>
+			<circle cx="407.1141732283465" cy="56" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="402.1141732283465" y="52.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,105) scale(1,-1)">11</text>
+			<circle cx="378.8917322834646" cy="22" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="376.3917322834646" y="18.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,37) scale(1,-1)">e</text>
+			<circle cx="435.3366141732284" cy="22" r="13" style="stroke: rgb(14%,20%,26%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="432.8366141732284" y="18.5" style="font-family: PredSong; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,37) scale(1,-1)">f</text>
+		</g>
+	</g>
+</svg>

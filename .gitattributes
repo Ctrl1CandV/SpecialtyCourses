@@ -4,6 +4,7 @@
 试卷/2026机构押题/** -text whitespace=cr-at-eol,-blank-at-eof
 试卷/2027押题卷/** -text whitespace=cr-at-eol,-blank-at-eof
 课程/课件/C3/** -text whitespace=cr-at-eol,-blank-at-eof
+课程/课件/2026真题讲解/** -text whitespace=cr-at-eol,-blank-at-eof
 课程/课件/2027押题讲解/** -text whitespace=cr-at-eol,-blank-at-eof
 # Frozen historical sources keep original whitespace as well as original bytes.
 资料/历史参考/2026-10-04排版导出/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
@@ -13,5 +14,7 @@ tools/build_exam_papers.py -text whitespace=cr-at-eol,-blank-at-eof
 tools/exam_blueprint.py -text whitespace=cr-at-eol,-blank-at-eof
 tools/exam_figures.py -text whitespace=cr-at-eol,-blank-at-eof
 tools/package_exam_delivery.py -text whitespace=cr-at-eol,-blank-at-eof
+tools/project_paths.py text eol=lf
+tools/目录迁移.csv text eol=lf
 tools/verify_exam_delivery.py -text whitespace=cr-at-eol,-blank-at-eof
 tools/verify_exam_seeds.py -text whitespace=cr-at-eol,-blank-at-eof

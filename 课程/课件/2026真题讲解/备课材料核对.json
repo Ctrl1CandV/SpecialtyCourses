@@ -1,0 +1,222 @@
+{
+  "date": "2026-11-10",
+  "status": "reviewed",
+  "question_count": 26,
+  "scope": "完整正式真题平板讲解，26题讲稿已复核",
+  "student": {
+    "path": "资料/重邮802真题/26重邮802数据结构真题.pdf",
+    "sha256": "2dbe0bf3eb298906806e12e4ed8da19c19afd4485fb598e9ffeaaa8cb01bfa1a",
+    "pages": 13
+  },
+  "answer": {
+    "path": "资料/重邮802真题/重邮2026年802真题参考答案.pdf",
+    "sha256": "dad89efd7425df780ca0401f99d79a65e476d319fa5aa9c9992fb5bf800a77bc",
+    "pages": 12
+  },
+  "inputs": [
+    {
+      "path": "课程/课件/2026真题讲解/2026真题-DeepSeek备课.md",
+      "sha256": "9760e23d2db1675d9a29bb6d2ea655fc68c1b10f582bf8478f8c82f65fcf5bb4"
+    },
+    {
+      "path": "课程/课件/2026真题讲解/DeepSeek生成提示词.txt",
+      "sha256": "1867fb4fcaee2f420b89373bb3ed2f8956341993e62443240ae76105386ad103"
+    }
+  ],
+  "page_map": [
+    {
+      "id": "Z2026-I01",
+      "original_number": "一.1",
+      "student_pdf_pages": "2",
+      "student_printed_pages": "1",
+      "answer_pdf_pages": "1"
+    },
+    {
+      "id": "Z2026-I02",
+      "original_number": "一.2",
+      "student_pdf_pages": "2—3",
+      "student_printed_pages": "1—2",
+      "answer_pdf_pages": "1"
+    },
+    {
+      "id": "Z2026-I03",
+      "original_number": "一.3",
+      "student_pdf_pages": "3—4",
+      "student_printed_pages": "2—3",
+      "answer_pdf_pages": "1"
+    },
+    {
+      "id": "Z2026-I04",
+      "original_number": "一.4",
+      "student_pdf_pages": "4—5",
+      "student_printed_pages": "3—4",
+      "answer_pdf_pages": "2"
+    },
+    {
+      "id": "Z2026-I05",
+      "original_number": "一.5",
+      "student_pdf_pages": "5—6",
+      "student_printed_pages": "4—5",
+      "answer_pdf_pages": "2"
+    },
+    {
+      "id": "Z2026-II06",
+      "original_number": "二.6",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II07",
+      "original_number": "二.7",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II08",
+      "original_number": "二.8",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II09",
+      "original_number": "二.9",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II10",
+      "original_number": "二.10",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II11",
+      "original_number": "二.11",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II12",
+      "original_number": "二.12",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II13",
+      "original_number": "二.13",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II14",
+      "original_number": "二.14",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-II15",
+      "original_number": "二.15",
+      "student_pdf_pages": "6",
+      "student_printed_pages": "5",
+      "answer_pdf_pages": "3"
+    },
+    {
+      "id": "Z2026-III01",
+      "original_number": "三.1",
+      "student_pdf_pages": "7",
+      "student_printed_pages": "6",
+      "answer_pdf_pages": "4"
+    },
+    {
+      "id": "Z2026-III02",
+      "original_number": "三.2",
+      "student_pdf_pages": "7",
+      "student_printed_pages": "6",
+      "answer_pdf_pages": "5"
+    },
+    {
+      "id": "Z2026-III03",
+      "original_number": "三.3",
+      "student_pdf_pages": "8",
+      "student_printed_pages": "7",
+      "answer_pdf_pages": "6"
+    },
+    {
+      "id": "Z2026-III04",
+      "original_number": "三.4",
+      "student_pdf_pages": "8",
+      "student_printed_pages": "7",
+      "answer_pdf_pages": "6"
+    },
+    {
+      "id": "Z2026-III05",
+      "original_number": "三.5",
+      "student_pdf_pages": "9",
+      "student_printed_pages": "8",
+      "answer_pdf_pages": "7"
+    },
+    {
+      "id": "Z2026-III06",
+      "original_number": "三.6",
+      "student_pdf_pages": "10",
+      "student_printed_pages": "9",
+      "answer_pdf_pages": "8"
+    },
+    {
+      "id": "Z2026-III07",
+      "original_number": "三.7",
+      "student_pdf_pages": "10",
+      "student_printed_pages": "9",
+      "answer_pdf_pages": "8"
+    },
+    {
+      "id": "Z2026-III08",
+      "original_number": "三.8",
+      "student_pdf_pages": "11",
+      "student_printed_pages": "10",
+      "answer_pdf_pages": "9"
+    },
+    {
+      "id": "Z2026-IV01",
+      "original_number": "四.1",
+      "student_pdf_pages": "11",
+      "student_printed_pages": "10",
+      "answer_pdf_pages": "10"
+    },
+    {
+      "id": "Z2026-IV02",
+      "original_number": "四.2",
+      "student_pdf_pages": "12",
+      "student_printed_pages": "11",
+      "answer_pdf_pages": "11"
+    },
+    {
+      "id": "Z2026-IV03",
+      "original_number": "四.3",
+      "student_pdf_pages": "13",
+      "student_printed_pages": "12",
+      "answer_pdf_pages": "12"
+    }
+  ],
+  "verification": [
+    "26 个稳定题号逐题覆盖，填空保留 6—15",
+    "正式试卷 13 物理页含封面，答案 12 页",
+    "逐页提取答案文字核对各题所在页",
+    "已归档参考答案源稿与排版脚本，重建候选的页数和逐页文字与现行答案一致",
+    "图数据、阅读原代码及版本存疑注释已对照正式卷页图",
+    "26题录制讲稿已复核，附录代码与参考实现一致"
+  ],
+  "lecture": {
+    "path": "课程/课件/2026真题讲解/2026真题-讲稿.md",
+    "sha256": "d35f65d3e07d3366f015f762c2c65a14ddf21410bfb6ae174fdb8fd121e0c790"
+  }
+}

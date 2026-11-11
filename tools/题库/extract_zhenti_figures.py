@@ -3,13 +3,16 @@
 过滤整页扫描背景(2479x3508)与校徽logo(1884x1901)，只留题目内插图(树/图/散列表/AOE网等)。
 按 xref 去重，存到 images/真题/，输出图清单供结构化时引用。
 """
-import os, fitz
+import os, sys, fitz
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from project_paths import resolve_reference
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ZHEN = os.path.join(ROOT, "资料", "重邮802真题")
 IMGOUT = os.path.join(ROOT, "题库", "images", "真题")
 os.makedirs(IMGOUT, exist_ok=True)
 OUT = os.path.join(ROOT, "_tmp", "zhenti_figures.txt")
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 FILES = {
     "26重邮208数据结构真题回忆版.pdf": "z26",     # 2026 题目(回忆版)
@@ -26,7 +29,7 @@ saved = {}   # (fname,xref) -> rel path
 count = 0
 
 for fname, tag in FILES.items():
-    path = os.path.join(ZHEN, fname)
+    path = resolve_reference(os.path.join("资料", "重邮802真题", fname))
     if not os.path.exists(path):
         p("MISSING:", fname); continue
     doc = fitz.open(path)

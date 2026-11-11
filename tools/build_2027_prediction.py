@@ -87,7 +87,7 @@ def styles():
     }
 
 
-def blocks(text, st, table_padding=5, directed=False):
+def blocks(text, st, table_padding=5, directed=False, compact_forest=False):
     lines = normalize(text).splitlines()
     out = []
     i = 0
@@ -113,6 +113,8 @@ def blocks(text, st, table_padding=5, directed=False):
                     if not re.fullmatch(r'[\s|:\-]+', row)]
             if any(len(r) != len(rows[0]) for r in rows):
                 raise ValueError('Unequal table columns')
+            if compact_forest and rows[0] == ['结点', '从左至右的孩子']:
+                rows = list(zip(*rows))
             if rows[0] == ['起点', '终点', '权值'] and len(rows) > 7:
                 edges = rows[1:]
                 separator = '→' if directed else '—'
@@ -160,22 +162,25 @@ def diagram(spec):
     d = Drawing(width, height)
     ink = colors.HexColor('#263544')
     nodes, edges = {}, []
+    custom = spec.get('positions', {})
     if spec['kind'] == 'tree':
         children = spec['children']
+        level_gap = spec.get('level_gap', 40)
+
         def walk(v, left, right, depth):
             if v is None:
                 return
             x = (left + right) / 2
-            nodes[v] = (x, height - 20 - 40 * depth)
+            nodes[v] = tuple(custom.get(v, (x, height - 20 - level_gap * depth)))
             cs = children.get(v, [None, None])
             for index, c in enumerate(cs):
                 if c is not None:
-                    edges.append([v, c])
+                    edges.append([v, c, index] if spec.get('branch_labels') else [v, c])
                     walk(c, left if index == 0 else x, x if index == 0 else right, depth + 1)
+
         walk(spec['root'], 12, width - 12, 0)
     else:
         labels = spec['nodes']
-        custom = spec.get('positions', {})
         for i, v in enumerate(labels):
             if v in custom:
                 nodes[v] = tuple(custom[v])
@@ -282,14 +287,17 @@ def make_md(data, kind):
             current=q['section']; lines += ['## '+SECTIONS[current][0], '']
         lines += [f'### {q["number"]}（{q["points"]}分）', '']
         figure=[]
-        if q.get('figure') and kind=='试卷':
+        figure_spec = q.get('figure') if kind == '试卷' else q.get('answer_figure')
+        if figure_spec:
             from reportlab.graphics import renderSVG
-            asset=BASE/'源稿'/'配图'/f'{q["id"]}.svg'
+            suffix = '' if kind == '试卷' else '-答案'
+            asset=BASE/'源稿'/'配图'/f'{q["id"]}{suffix}.svg'
             asset.parent.mkdir(exist_ok=True)
-            renderSVG.drawToFile(diagram(q['figure']),str(asset))
-            figure=[f'![第{q["number"]}题示意图](../配图/{asset.name})','']
+            renderSVG.drawToFile(diagram(figure_spec),str(asset))
+            caption = figure_spec.get('caption', f'第{q["number"]}题示意图')
+            figure = [f'![{caption}](../配图/{asset.name})', '']
         if kind=='试卷': lines += [q['content'],'']+figure
-        else: lines += [q['answer'],'']
+        else: lines += [q['answer'],'']+figure
     return '\n'.join(lines).rstrip()+'\n'
 
 
@@ -316,12 +324,14 @@ def build(data, kind):
             story.append(PageBreak())
         story.append(CondPageBreak(80))
         group=[Paragraph(f'{q["number"]}．（{q["points"]}分）',st['q'])]
+        figure_spec = q.get('figure') if student else q.get('answer_figure')
         group+=blocks(q['content'] if student else q['answer'],st,table_padding=5 if student else 4,
-                      directed=q.get('figure', {}).get('directed', False))
-        if student and q.get('figure'):
-            group += [diagram(q['figure']),Spacer(1,8)]
-        elif not student and q.get('answer_figure'):
-            group += [diagram(q['answer_figure']),Spacer(1,8)]
+                      directed=q.get('figure', {}).get('directed', False),
+                      compact_forest=student and bool(figure_spec and figure_spec['kind'] == 'forest'))
+        if figure_spec:
+            if caption := figure_spec.get('caption'):
+                group.append(Paragraph(rich(caption), st['small']))
+            group.extend([diagram(figure_spec), Spacer(1, 8)])
         if sec=='II':
             if student: group.append(Spacer(1,9))
             story.append(KeepTogether(group))

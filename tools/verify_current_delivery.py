@@ -1,4 +1,4 @@
-"""Read-only integrity check for C3, 2027 papers and retained historical exports.
+"""Read-only integrity check for C3, papers, lecture inputs and historical exports.
 
 Uses only Python's standard library. Does not rebuild or modify deliverables.
 An edited source/PPT/PDF is reported for review, never overwritten or re-signed.
@@ -149,6 +149,9 @@ def verify():
     preparation = read_json(teaching / '备课材料核对.json')['papers']
     if sorted(row['paper'] for row in preparation) != [1, 2, 3]:
         raise ValueError('押题讲解备课清单不是当前三套卷')
+    revision_file = teaching / '讲稿修订状态.json'
+    revisions = {r['paper']: r for r in read_json(revision_file)['papers']} if revision_file.is_file() else {}
+    pending = []
     for row in preparation:
         number = row['paper']
         check_hash(base / '源稿' / f'第{number}套.json', row['source_sha256'])
@@ -161,11 +164,55 @@ def verify():
                               lecture.read_text(encoding='utf-8-sig'), re.M)
         if [(ident, int(points)) for ident, points in headings] != questions_by_paper[number]:
             raise ValueError(f'押题卷第{number}套讲稿题序或分值与题源不符')
+        if number in revisions:
+            revision = revisions[number]
+            if (row.get('lecture_status') != 'pending_revision'
+                    or revision['status'] != 'pending_revision'
+                    or revision['target_source_sha256'] != row['source_sha256']
+                    or revision['base_lecture_sha256'] != row['lecture_sha256']
+                    or revision['question_ids'] != row.get('pending_questions')
+                    or revision['task_file'] != row.get('revision_task')):
+                raise ValueError(f'卷{number}讲稿修订任务与当前底稿或题源不一致')
+            question_ids = {ident for ident, _ in questions_by_paper[number]}
+            if not revision['question_ids'] or not set(revision['question_ids']) <= question_ids:
+                raise ValueError(f'卷{number}待修订题号无效')
+            check_hash(teaching / row['revision_task'], row['revision_task_sha256'])
+            pending.extend(revision['question_ids'])
+        elif row.get('lecture_status') == 'pending_revision':
+            raise ValueError(f'卷{number}缺少讲稿修订状态记录')
     prompts = ROOT / '课程/DeepSeek讲稿生成'
     for name in ('README.md', '主讲风格参考.md', 'C3逐页讲稿提示词.md', '押题PDF讲解提示词.md'):
         if not (prompts / name).is_file():
             raise ValueError(f'缺少DeepSeek生成资料：{name}')
-    print('押题讲解：3套讲稿的题序、分值及指纹相符，备课材料绑定当前题源与6份PDF。')
+    print('押题备课：3套材料绑定当前题源与6份PDF，讲稿文件题序、分值及文件指纹相符。')
+    if pending:
+        print('讲稿内容待DeepSeek修订并审定：' + '、'.join(pending) + '。上述文件核验通过不表示旧讲稿内容已同步。')
+    official = ROOT / '课程/课件/2026真题讲解'
+    official_record = read_json(official / '备课材料核对.json')
+    for item in [official_record['student'], official_record['answer'], *official_record['inputs']]:
+        check_hash(ROOT / item['path'], item['sha256'])
+    expected = ([f'Z2026-I{i:02d}' for i in range(1, 6)]
+                + [f'Z2026-II{i:02d}' for i in range(6, 16)]
+                + [f'Z2026-III{i:02d}' for i in range(1, 9)]
+                + [f'Z2026-IV{i:02d}' for i in range(1, 4)])
+    official_text = (official / '2026真题-DeepSeek备课.md').read_text(encoding='utf-8')
+    if (official_record['question_count'] != 26
+            or [item['id'] for item in official_record['page_map']] != expected
+            or re.findall(r'^## (Z2026-[IV]+\d{2}) ·', official_text, re.M) != expected):
+        raise ValueError('2026真题备课题号或页码清单不完整')
+    if official_record['status'] == 'awaiting_deepseek_generation':
+        print('2026正式真题：26题备课及提示词与两份PDF绑定，完整讲稿待DeepSeek生成。')
+    elif official_record['status'] == 'reviewed':
+        lecture_record = official_record['lecture']
+        lecture = ROOT / lecture_record['path']
+        check_hash(lecture, lecture_record['sha256'])
+        headings = re.findall(r'^## (Z2026-[IV]+\d{2})｜([^｜]+)｜试卷PDF第([\d—]+)页（印刷第([\d—]+)页）',
+                              lecture.read_text(encoding='utf-8-sig'), re.M)
+        page_map = [(item['id'], item['original_number'], item['student_pdf_pages'], item['student_printed_pages'])
+                    for item in official_record['page_map']]
+        if headings != page_map:
+            raise ValueError('2026真题讲稿题号或页码与核对记录不符')
+        print('2026正式真题：26题讲稿题号、双页码及文件指纹与备课记录相符。')
     archive = ROOT / '资料/历史参考/2026-10-04排版导出'
     records = read_json(archive / '存档核对.json')['files']
     for row in records:

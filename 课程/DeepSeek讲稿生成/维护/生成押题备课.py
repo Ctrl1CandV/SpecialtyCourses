@@ -45,17 +45,30 @@ def pdf_start_pages(path, questions, expected_pages):
 
 
 def figure_text(figure):
+    caption = figure.get("caption")
+    title = f"图题为“{caption}”。" if caption else ""
     if figure["kind"] == "tree":
         descriptions = []
         for node, (left, right) in figure["children"].items():
             descriptions.append(f"{node} 的左孩子为 {left or '空'}、右孩子为 {right or '空'}")
-        return f"根为 {figure['root']}。" + "。".join(descriptions) + "。其余结点为叶结点。"
+        labels = "左边标0，右边标1。" if figure.get("branch_labels") else ""
+        return title + f"根为 {figure['root']}。" + labels + "。".join(descriptions) + "。其余结点为叶结点。"
+    if figure["kind"] == "forest":
+        children = {}
+        for parent, child in figure["edges"]:
+            children.setdefault(parent, []).append(child)
+        roots = "、".join(figure["roots"])
+        descriptions = [f"{parent} 的孩子依次为{'、'.join(nodes)}" for parent, nodes in children.items()]
+        return title + f"各树根从左至右为{roots}。" + "。".join(descriptions) + "。其余结点为叶结点。"
     if figure["kind"] == "graph":
         edge_label = "有向弧" if figure["directed"] else "无向边"
         arrow = "→" if figure["directed"] else "—"
         nodes = "、".join(figure["nodes"])
-        edges = "、".join(f"{a}{arrow}{b}（{weight}）" for a, b, weight in (edge[:3] for edge in figure["edges"]))
-        return f"顶点为 {nodes}。{edge_label}及权值为 {edges}。"
+        edges = "、".join(f"{a}{arrow}{b}" + (f"（{values[0]}）" if values else "")
+                         for a, b, *values in figure["edges"])
+        if any(len(edge) > 2 for edge in figure["edges"]):
+            edge_label += "及权值"
+        return title + f"顶点为 {nodes}。{edge_label}为 {edges}。"
     raise ValueError(f"未知配图类型 {figure['kind']}")
 
 
@@ -156,6 +169,10 @@ def main():
         instructions.append(re.sub(r"(?m)^#{1,5}(?= )", lambda match: "#" + match.group(), text))
     generated = {}
     manifest = []
+    revision_path = OUTPUT / "讲稿修订状态.json"
+    revisions = {}
+    if revision_path.is_file():
+        revisions = {r["paper"]: r for r in json.loads(revision_path.read_text(encoding="utf-8"))["papers"]}
     for record in records:
         markdown, binding = document_for(record, "\n\n".join(instructions))
         name = f"第{binding['paper']}套-DeepSeek备课.md"
@@ -164,6 +181,19 @@ def main():
         lecture = OUTPUT / "讲稿" / f"押题卷第{binding['paper']}套-讲稿.md"
         if lecture.is_file():
             binding["lecture_sha256"] = sha256(lecture)
+        if revision := revisions.get(binding["paper"]):
+            if revision["status"] != "pending_revision":
+                raise ValueError("修订状态仅登记尚未审定的讲稿，审定后移除对应记录")
+            if (revision["target_source_sha256"] != binding["source_sha256"]
+                    or revision["base_lecture_sha256"] != binding.get("lecture_sha256")):
+                raise ValueError(f"第{binding['paper']}套题源或讲稿已变动，须先复核讲稿修订任务")
+            task = OUTPUT / revision["task_file"]
+            if not task.is_file():
+                raise ValueError(f"缺少讲稿修订任务 {task.name}")
+            binding.update(lecture_status="pending_revision",
+                           pending_questions=revision["question_ids"],
+                           revision_task=revision["task_file"],
+                           revision_task_sha256=sha256(task))
         manifest.append(binding)
     generated["备课材料核对.json"] = (
         json.dumps({"papers": manifest}, ensure_ascii=False, indent=2) + "\n"
