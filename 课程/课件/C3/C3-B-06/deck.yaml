@@ -1,480 +1,371 @@
 meta:
   id: C3-B-06
   title: 拓扑约束题的分析与作答
-  stage: B解题
+  stage: 真题精讲
   instructor: 牙膏学长
-  duration: 47min
-  page_minutes: [1, 2, 2, 1, 3, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 1, 2, 2, 2, 2, 2, 2, 3, 0]
+  duration: 25min
+  page_minutes: [2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 1, 1, 2, 0]
 slides:
   - type: cover
-    kicker: 重邮802 数据结构代码课程
-    title: 数据结构冲刺阶段
-    subtitle: 拓扑约束题的分析与作答
-    meta: 主讲：牙膏学长 ｜ 资料答疑：伴梦研途QQ群
+    kicker: 重邮802 数据结构冲刺课程
+    title: 拓扑约束题的分析与作答
+    subtitle: 真题精讲第6节 · 用位置下标转化先后约束，精准分类加弧成环
+    meta: 阶段：真题精讲 ｜ 主讲：牙膏学长 ｜ 预计25分钟 ｜ 资料答疑：伴梦研途QQ群
+    roadmap:
+      - tag: "01"
+        title: "2026 真题 · 验证给定拓扑序"
+        desc: "两关检验：先验全排列建 `pos[order[i]] = i`，再扫全弧检查 `pos[u] < pos[v]`，时间 `O(V + E)`。"
+      - tag: "02"
+        title: "模拟卷六 · DAG 新增一条弧三态分类"
+        desc: "破除“逆序即成环”误区：自环 `CYCLE`、顺向 `ORDER_OK`、逆向在原图搜 `v -> u` 判成环或重排。"
+
   - type: content
-    kicker: 解题过程
-    title: 从题目目标选择已有工具
+    kicker: 工具选型
+    title: 先定题目目标再选工具，四类拓扑问法各走各路
     blocks:
       - type: table
-        head:
-          - 题目要求
-          - 需要完成的事
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.4, 3.6, 2.2, 1.8]
+        head: ["题目问法", "正确工具与做法", "是否改图 / 重排", "最坏时间"]
         rows:
-          - - 求一个拓扑序
-            - 生成满足全部弧方向的排列
-          - - 验证给定序列
-            - 检查排列与每条弧的先后关系
-          - - 新增弧后的原序是否合法
-            - 只需比较两个端点的位置
-          - - 新增弧是否成环
-            - 检查原图反向可达性
+          - ["求一个合法拓扑序", "Kahn 入度队列 / DFS 逆后序", "构造新序列", "`O(V + E)`"]
+          - ["**验证给定序列 `order`**", "验全排列建 `pos[]` + 扫弧比 `pos[u] < pos[v]`", "不改图", "`O(V + E)`"]
+          - ["加弧后原序能否继续用", "直接在 `sigma` 里比 `pu < pv`", "连图都不用扫", "`O(V)`"]
+          - ["**逆序加弧会不会成环**", "原图从 `v` 出发做永久标记可达性搜 `u`", "不改原图", "`O(V + E)`"]
+        highlight_rows: [2, 4]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 核心思路
+        text: "验证拓扑序不必重跑一套入度数组和队列，位置数组 `pos` 把“谁排在谁前面”直接变成 `O(1)` 大小比较。"
+
   - type: content
-    kicker: 解题过程
-    title: 2026 算法题：验证给定拓扑序
+    kicker: 2026 真题 · 审题与反例
+    title: 验证给定拓扑序：无边图也必须先查顶点全排列
     blocks:
-      - type: bullets
-        items:
-          - 有向图用邻接表存储，顶点编号0…V−1。
-          - 给定长度为 V 的整数序列 order，判断它是否是完整拓扑序。
-          - 序列必须恰好包含每个顶点一次。
-          - 对每条弧 u→v，u 在序列中的位置必须早于 v。
+      - type: split
+        ratios: [0.46, 0.54]
+        left:
+          - type: section
+            beat: 1
+            title: 题意条件与两关检验
+            items:
+              - "有向图邻接表存储、顶点 `0..V-1`，给定长度为 `V` 的序列 `order[]`，判断是否为合法拓扑序。"
+              - "**第一关（排列性）**：序列必须**恰好包含每个顶点一次**（编号在 `0..V-1` 且互不重复），与图中有无弧无关。"
+              - "**第二关（方向性）**：对图里每条弧 `u -> v`，`u` 在序列中的位置必须严格早于 `v`。"
+        right:
+          - type: diagram
+            beat: 2
+            title: "无边图反例：3 个孤立点 {0, 1, 2}，候选序列 [0, 0, 2]"
+            h: 2.95
+            nodes:
+              - {id: v0, text: "0 (出现2次)", x: 18, y: 50, shape: ellipse, highlight: red}
+              - {id: v1, text: "1 (缺失!)", x: 50, y: 50, shape: ellipse, highlight: amber}
+              - {id: v2, text: "2 (出现1次)", x: 82, y: 50, shape: ellipse}
+            caption: "图里 0 条弧，若跳过排列校验直接扫弧，循环执行 0 次就会误返 true。"
+
   - type: content
-    kicker: 解题过程
-    title: 无边图也需要检查顶点排列
+    kicker: 2026 真题 · 位置表与图解
+    title: 位置数组 pos[order[i]] = i：所有弧必须从左指向右
     blocks:
-      - type: diagram
-        nodes:
-          - id: '0'
-            text: '0'
-            x: 18
-            'y': 40
-            shape: ellipse
-          - id: '1'
-            text: '1'
-            x: 50
-            'y': 40
-            shape: ellipse
-            highlight: true
-          - id: '2'
-            text: '2'
-            x: 82
-            'y': 40
-            shape: ellipse
-        edges: []
-        labels: []
-        caption: 原图没有弧，候选序列为0、0、2。检查所有弧会直接通过，但顶点1缺失。
-      - type: bullets
-        items:
-          - 长度为V、编号合法、互不重复，三项共同保证完整排列。
+      - type: split
+        ratios: [0.44, 0.56]
+        left:
+          - type: table
+            beat: 1
+            font_size: 15
+            col_ratios: [1.3, 1.6, 2.8]
+            head: ["位置 i", "order[i]", "写入 pos[order[i]] = i"]
+            rows:
+              - ["`0`", "`1`", "`pos[1] = 0`"]
+              - ["`1`", "`0`", "`pos[0] = 1`"]
+              - ["`2`", "`3`", "`pos[3] = 2`"]
+              - ["`3`", "`2`", "`pos[2] = 3`"]
+              - ["`4`", "`4`", "`pos[4] = 4`"]
+        right:
+          - type: diagram
+            beat: 2
+            title: "按 order = [1, 0, 3, 2, 4] 排开，五条弧全由小 pos 指向大 pos"
+            h: 2.95
+            nodes:
+              - {id: n1, text: "1(p=0)", x: 10, y: 45, shape: round, highlight: true}
+              - {id: n0, text: "0(p=1)", x: 30, y: 45, shape: round}
+              - {id: n3, text: "3(p=2)", x: 50, y: 45, shape: round}
+              - {id: n2, text: "2(p=3)", x: 70, y: 45, shape: round}
+              - {id: n4, text: "4(p=4)", x: 90, y: 45, shape: round, highlight: true}
+            edges:
+              - {from: n1, to: n3, highlight: green}
+              - {from: n0, to: n2, highlight: green}
+              - {from: n2, to: n4, highlight: green}
+              - {from: n3, to: n4, highlight: green}
+            labels:
+              - {text: "另有 1->2：pos[1]=0 < pos[2]=3 成立", x: 50, y: 80, style: green}
+            caption: "切忌拿顶点编号 u < v 替代 pos[u] < pos[v]：编号只是名字，pos 才表示位置。"
+
   - type: content
-    kicker: 解题过程
-    title: 位置数组把先后关系变成比较
+    kicker: 2026 真题 · 完整代码
+    title: isTopo 完整代码与两处防错细节
     blocks:
-      - type: table
-        head:
-          - 图的弧
-          - 0→2，1→2，1→3，2→4，3→4
-        rows:
-          - - 候选序列
-            - 1，0，3，2，4
-          - - 位置 pos[0…4]
-            - 1，0，3，2，4
-          - - 检查 1→3
-            - pos[1]=0 < pos[3]=2
-          - - 检查 2→4
-            - pos[2]=3 < pos[4]=4
-          - - 结论
-            - 全部弧符合先后关系，序列合法
-  - type: content
-    kicker: 解题过程
-    title: 比较弧两端在序列中的位置
-    blocks:
-      - type: diagram
-        nodes:
-          - id: '1'
-            text: '1'
-            x: 12
-            'y': 20
-            shape: ellipse
-          - id: '0'
-            text: '0'
-            x: 12
-            'y': 78
-            shape: ellipse
-          - id: '3'
-            text: '3'
-            x: 51
-            'y': 20
-            shape: ellipse
-          - id: '2'
-            text: '2'
-            x: 51
-            'y': 78
-            shape: ellipse
-          - id: '4'
-            text: '4'
-            x: 89
-            'y': 49
-            shape: ellipse
-        edges:
-          - from: '0'
-            to: '2'
-            directed: true
-          - from: '1'
-            to: '2'
-            directed: true
-          - from: '1'
-            to: '3'
-            directed: true
-          - from: '2'
-            to: '4'
-            directed: true
-          - from: '3'
-            to: '4'
-            directed: true
-        labels:
-          - text: pos=0
-            x: 12
-            'y': 4
-          - text: pos=1
-            x: 12
-            'y': 94
-          - text: pos=2
-            x: 51
-            'y': 4
-          - text: pos=3
-            x: 51
-            'y': 94
-          - text: pos=4
-            x: 89
-            'y': 72
-        caption: 候选序列为1、0、3、2、4。每条弧都从较小的pos指向较大的pos。
-      - type: bullets
-        items:
-          - pos[order[i]]=i把“第i位是谁”转换为“这个顶点在第几位”。
-  - type: content
-    kicker: 答案代码
-    title: 验证拓扑序的实现（1/2）
-    blocks:
-      - type: code
-        text: |-
-          bool isTopo(const Graph *G,const int order[]) {
-              int *pos=(int*)malloc(G->V*sizeof(int));
-              if (pos==NULL) abort();
-              for (int i=0;i<G->V;++i) pos[i]=-1;
-              for (int i=0;i<G->V;++i) {
-                  int x=order[i];
-                  if (x<0 || x>=G->V || pos[x]!=-1) {
-                      free(pos); return false;
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "验证给定拓扑序 · 完整实现"
+            tag: "O(V + E) · 空间 O(V)"
+            highlight_lines: [6, 12]
+            text: |
+              bool isTopo(const Graph *G, const int order[]) {
+                  int pos[MaxVertexNum];
+                  for (int i = 0; i < G->V; ++i) pos[i] = -1;
+                  for (int i = 0; i < G->V; ++i) {
+                      int x = order[i];
+                      if (x < 0 || x >= G->V || pos[x] != -1)
+                          return false;
+                      pos[x] = i;
                   }
-                  pos[x]=i;
+                  for (int u = 0; u < G->V; ++u)
+                      for (const Arc *e = G->head[u]; e != NULL; e = e->next)
+                          if (pos[u] >= pos[e->to]) return false;
+                  return true;
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 盯住两处防错细节
+            items:
+              - "**第 6 行短路顺序**：`x < 0 || x >= G->V` 必须写在 `pos[x] != -1` 前面，防越界访存。"
+              - "**第 12 行用 `>=` 不用 `>`**：遇到自环 `u -> u` 时 `pos[u] == pos[u]`，直接判 `false` 拦下。"
+
   - type: content
-    kicker: 答案代码
-    title: 验证拓扑序的实现（2/2）
+    kicker: 2026 真题 · 考场答法
+    title: 验证给定拓扑序：算法思想、充分性与复杂度写法
     blocks:
-      - type: code
-        text: |-
-          }
-              for (int u=0;u<G->V;++u)
-                  for (const Arc *e=G->head[u];e!=NULL;e=e->next)
-                      if (pos[u]>=pos[e->to]) {
-                          free(pos); return false;
-                      }
-              free(pos); return true;
-          }
-  - type: content
-    kicker: 解题过程
-    title: 验证题的完整答案应交代充分性
-    blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 写给阅卷老师的算法思想与充分性说明
+        divider: true
         items:
-          - 必要性：拓扑序必须让每条弧的起点先于终点。
-          - 充分性：若序列是全部顶点的排列且每条弧都向后，它就是拓扑序。
-          - 时间 O(V+E)：构造位置表后，每条弧只检查一次。
-          - 辅助空间 O(V)：位置数组；不修改原图。
-  - type: content
-    kicker: 解题过程
-    title: 验证拓扑序的思想段与代码对应
-    blocks:
-      - type: bullets
+          - "1. 申请长度为 `V` 的位置数组 `pos` 并初始化为 `-1`，遍历 `order[0..V-1]`：若顶点号越界或 `pos[x] != -1`（重复出现）立即返回 `false`，否则记录 `pos[x] = i`。"
+          - "2. 遍历邻接表中每条弧 `u -> v`，若存在 `pos[u] >= pos[v]` 则违背先后约束（或存在自环），返回 `false`；全部通过返回 `true`。"
+          - "3. **充分性说明**：序列是 `0..V-1` 的全排列且所有弧严格由前指向后，等价于每个顶点出列时所有前驱已先出现，故条件既必要又充分。"
+      - type: card
+        beat: 2
+        style: slate
+        title: 复杂度分析
         items:
-          - 建立顶点位置表，并检查候选序列的编号范围与重复情况。
-          - 遍历邻接表中的每条弧u到v，若pos[u]≥pos[v]则返回假。
-          - 若排列合法且所有弧均符合先后关系，返回真。
-          - 构造位置表O(V)，检查全部弧O(E)，辅助位置表O(V)。
+          - "初始化并建立 `pos` 数组耗时 `O(V)`，扫描全部顶点及其出边表耗时 `O(V + E)`，总时间复杂度 **`O(V + E)`**；仅使用长度为 `V` 的 `pos` 数组，辅助空间 **`O(V)`**。"
+
   - type: content
-    kicker: 解题过程
-    title: 模拟卷六：新增一条弧后三种状态
+    kicker: 模拟卷六 · 审题与反例
+    title: DAG 新增一条弧三态分类：原序失效不等于成环！
     blocks:
-      - type: bullets
-        items:
-          - 原图为 DAG，sigma 已验证为合法完整拓扑序。
-          - 计划增加原图不存在的弧 u→v，允许 u=v；检查时不修改 G。
-          - 返回：原序仍可用、需要重排但仍无环、已经成环。
-          - 不要求输出新拓扑序；时间和空间按当前实现分析。
+      - type: split
+        ratios: [0.46, 0.54]
+        left:
+          - type: section
+            beat: 1
+            title: 题意条件与三态返回值
+            items:
+              - "原图 `G` 是 DAG 且已给定合法拓扑序 `sigma[]`，现拟新增一条原本不存在的弧 `u -> v`（**允许 `u == v` 自环**），全程**不修改原图 `G`**。"
+              - "返回三态之一：`ORDER_OK`（原序仍合法）、`REORDER`（仍为 DAG 但需重排）、`CYCLE`（加入后成环），不要求输出新序列。"
+        right:
+          - type: diagram
+            beat: 2
+            title: "反例：原图 0->2, 1->2, 2->3，原序 [0,1,2,3]，新增逆序弧 1->0"
+            h: 3.1
+            nodes:
+              - {id: v0, text: "0", x: 18, y: 24, shape: ellipse}
+              - {id: v1, text: "1", x: 18, y: 76, shape: ellipse, highlight: amber}
+              - {id: v2, text: "2", x: 54, y: 50, shape: ellipse}
+              - {id: v3, text: "3", x: 86, y: 50, shape: ellipse}
+            edges:
+              - {from: v0, to: v2}
+              - {from: v1, to: v2}
+              - {from: v2, to: v3}
+              - {from: v1, to: v0, highlight: red, label: "新增 1->0"}
+            caption: "原序 [0,1,2,3] 失效，但重排为 [1,0,2,3] 仍合法：原图 0 到不了 1，并不成环！"
+
   - type: content
-    kicker: 解题过程
-    title: 原序失效仍可能找到另一个合法顺序
+    kicker: 模拟卷六 · 充要条件与演示
+    title: 三态判定全分支演示与“摘新弧留反向路径”
     blocks:
-      - type: diagram
-        nodes:
-          - id: '0'
-            text: '0'
-            x: 17
-            'y': 18
-            shape: ellipse
-            highlight: true
-          - id: '1'
-            text: '1'
-            x: 17
-            'y': 80
-            shape: ellipse
-            highlight: true
-          - id: '2'
-            text: '2'
-            x: 54
-            'y': 49
-            shape: ellipse
-          - id: '3'
-            text: '3'
-            x: 88
-            'y': 49
-            shape: ellipse
-        edges:
-          - from: '0'
-            to: '2'
-            directed: true
-          - from: '1'
-            to: '2'
-            directed: true
-          - from: '2'
-            to: '3'
-            directed: true
-          - from: '1'
-            to: '0'
-            label: 新增
-            directed: true
-        labels: []
-        caption: 原序0、1、2、3失效，换成1、0、2、3仍满足所有弧。
-      - type: bullets
-        items:
-          - 新增1到0与旧序相反，但原图中0到不了1，所以没有环。
+      - type: split
+        ratios: [0.54, 0.46]
+        left:
+          - type: table
+            beat: 1
+            bold_col0: true
+            font_size: 14.5
+            col_ratios: [1.5, 2.7, 1.8, 1.4]
+            head: ["新增弧", "判定过程（原序 [0,1,2,3]）", "返回值", "开销"]
+            rows:
+              - ["`2 -> 2`", "`u == v` 自环，入口直接拦下", "**`CYCLE`**", "`O(1)`"]
+              - ["`0 -> 3`", "`pu = 0 < pv = 3` 顺向，不搜图", "**`ORDER_OK`**", "`O(V)`"]
+              - ["`1 -> 0`", "逆向；原图搜 `0 -> 1` 不可达", "**`REORDER`**", "`O(V + E)`"]
+              - ["`3 -> 0`", "逆向；原图有 `0 -> 2 -> 3` 可达", "**`CYCLE`**", "`O(V + E)`"]
+            error_rows: [1, 4]
+            highlight_rows: [2]
+        right:
+          - type: diagram
+            beat: 2
+            title: "加 3->0 成环：摘掉新弧 u->v，必剩原图 v->...->u"
+            h: 2.9
+            nodes:
+              - {id: a0, text: "0 (v)", x: 16, y: 50, shape: ellipse, highlight: true}
+              - {id: a2, text: "2", x: 50, y: 50, shape: ellipse}
+              - {id: a3, text: "3 (u)", x: 84, y: 50, shape: ellipse, highlight: red}
+            edges:
+              - {from: a0, to: a2, highlight: green}
+              - {from: a2, to: a3, highlight: green}
+              - {from: a3, to: a0, highlight: red, dashed: true, label: "新增 u->v"}
+            caption: "顺向 pu < pv 绝无 v->u 路径；逆向时加 u->v 必在原图搜 v 到 u，方向切勿写反。"
+
   - type: content
-    kicker: 解题过程
-    title: 新增弧成环的充要条件
+    kicker: 模拟卷六 · 完整代码
+    title: reachable 与 classifyArc：完整代码与方向核对
     blocks:
-      - type: bullets
-        items:
-          - u=v：新弧本身就是自环。
-          - u 位于 v 之前：新弧与原序一致，原序仍合法。
-          - u 位于 v 之后：原序失效，需要检查原图是否存在 v 到 u 的路径。
-          - 存在 v→…→u：与新弧 u→v 合成环；否则仍是 DAG。
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "反向可达与三态分类 · 完整实现"
+            tag: "最坏 O(V + E) · 空间 O(V)"
+            highlight_lines: [10, 15, 17]
+            text: |
+              bool reachable(const Graph *G,int x,int target,
+                             unsigned char seen[]) {
+                  if (x==target) return true;
+                  seen[x]=1;
+                  for (const Arc *e=G->head[x];e!=NULL;e=e->next)
+                      if (!seen[e->to] && reachable(G,e->to,target,seen)) return true;
+                  return false;
+              }
+              State classifyArc(const Graph *G,const int sigma[],int u,int v) {
+                  if (u==v) return CYCLE;
+                  int pu=-1,pv=-1;
+                  for (int i=0;i<G->V;++i) {
+                      if (sigma[i]==u) pu=i; if (sigma[i]==v) pv=i;
+                  }
+                  if (pu<pv) return ORDER_OK;
+                  unsigned char *seen=(unsigned char*)calloc(G->V,1);
+                  bool back=reachable(G,v,u,seen);
+                  free(seen);
+                  return back ? CYCLE : REORDER;
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 盯住三处关键核对
+            items:
+              - "**第 10 行**：先拦 `u == v` 自环返回 `CYCLE`，避免后面进入无意义扫描。"
+              - "**第 15 行**：顺向 `pu < pv` 直接返 `ORDER_OK`，连邻接表都不用扫。"
+              - "**第 17 行**：调用 `reachable(G, v, u, seen)`，出发点是 **`v`**、目标是 **`u`**；全程不插新弧，也不撤销 `seen`。"
+
   - type: content
-    kicker: 解题过程
-    title: 新环去掉新增弧后留下反向路径
-    blocks:
-      - type: diagram
-        nodes:
-          - id: v
-            text: 0=v
-            x: 15
-            'y': 17
-            shape: ellipse
-            highlight: true
-          - id: m
-            text: '2'
-            x: 50
-            'y': 82
-            shape: ellipse
-            highlight: true
-          - id: u
-            text: 3=u
-            x: 85
-            'y': 17
-            shape: ellipse
-            highlight: true
-        edges:
-          - from: v
-            to: m
-            label: 原图
-            directed: true
-          - from: m
-            to: u
-            label: 原图
-            directed: true
-          - from: u
-            to: v
-            label: 新增
-            directed: true
-        labels: []
-        caption: 新增3到0。原图0、2、3这条路径与新增弧共同组成环。
-      - type: bullets
-        items:
-          - 新环一定使用新增弧，因为原图已知无环。
-          - 删去u到v，剩下的就是原图中v到u的路径。
-  - type: content
-    kicker: 解题过程
-    title: 同一原图演示三种结果
+    kicker: 模拟卷六 · 复杂度分析
+    title: 按三个分支拆写复杂度：先分后合，条理清楚
     blocks:
       - type: table
-        head:
-          - 原图与顺序
-          - 0→2，1→2，2→3；sigma=[0,1,2,3]
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.2, 4.2, 1.8, 1.8]
+        head: ["触发分支", "实际执行工作量", "时间开销", "辅助空间"]
         rows:
-          - - 新增 0→3
-            - 位置0在3前，原序仍可用
-          - - 新增 1→0
-            - 原图0到不了1，无环但原序失效
-          - - 新增 3→0
-            - 原图0→2→3，与新弧成环
-          - - 新增 2→2
-            - 自环，成环
+          - ["自环 `u == v`", "入口一次相等比较直接返回", "`O(1)`", "`O(1)`"]
+          - ["顺向 `pu < pv`", "扫描一次 `sigma[0..V-1]` 找到 `pu, pv`", "`O(V)`", "`O(1)`"]
+          - ["**逆向 `pu > pv`**", "扫描 `sigma` + 原图永久标记 DFS 搜 `v -> u`", "**`O(V + E)`**", "**`O(V)`**"]
+        highlight_rows: [3]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 考场规范
+        text: "综合三类分支，最坏时间复杂度为 **`O(V + E)`**，`seen` 数组与最坏 `V` 层递归栈合计辅助空间 **`O(V)`**。"
+
   - type: content
-    kicker: 解题过程
-    title: 顺序一致的新增弧无需再搜索
+    kicker: 跨节对照
+    title: 普通可达搜索汇合点只展开一次（对照上节回溯）
     blocks:
-      - type: bullets
+      - type: split
+        ratios: [0.54, 0.46]
+        left:
+          - type: diagram
+            beat: 1
+            title: "搜 v 能否到孤立点 u：先沿 a 展开 x->y 失败；再沿 b 碰见 x 直接跳过"
+            h: 3.1
+            nodes:
+              - {id: v, text: "v", x: 10, y: 50, shape: ellipse, highlight: true}
+              - {id: a, text: "a", x: 30, y: 22, shape: ellipse}
+              - {id: b, text: "b", x: 30, y: 78, shape: ellipse}
+              - {id: x, text: "x", x: 54, y: 50, shape: ellipse, highlight: amber}
+              - {id: y, text: "y", x: 74, y: 50, shape: ellipse}
+              - {id: u, text: "u", x: 92, y: 50, shape: ellipse, highlight: red}
+            edges:
+              - {from: v, to: a}
+              - {from: v, to: b}
+              - {from: a, to: x, highlight: green}
+              - {from: b, to: x, highlight: red, dashed: true, label: "跳过"}
+              - {from: x, to: y}
+            caption: "x 已标 seen = 1，u 为孤立点；从 b 遇 x 直接跳过。"
+        right:
+          - type: section
+            beat: 1
+            title: 为什么绝不能写 `seen[x] = 0`？
+            items:
+              - "**无附加条件**：`reachable` 只问能不能走到 `u`，`x` 第一次出不去，换条前缀再进 `x` 照样出不去。"
+              - "**永久标记压住开销**：每个顶点和每条弧至多访问一次，时间 **`O(V + E)`**；若误写 `seen[x] = 0` 会退化到指数级。"
+
+  - type: content
+    kicker: 全课复盘
+    title: 拓扑约束两大题型要点速查
+    blocks:
+      - type: table
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.0, 3.3, 2.7, 2.0]
+        head: ["题型", "核心做法", "头号易错点", "时间 / 空间"]
+        rows:
+          - ["2026 `isTopo`", "先验全排列建 `pos[]`，再扫全弧查 `pos[u] < pos[v]`", "漏验排列；误比 `u < v`；漏 `>=` 拦自环", "`O(V + E)` / `O(V)`"]
+          - ["模拟卷六 `classifyArc`", "自环 `CYCLE`、顺向 `ORDER_OK`、逆向原图搜 `v -> u`", "逆序直接判环；搜索方向写反成 `u -> v`", "`O(V + E)` / `O(V)`"]
+      - type: banner
+        beat: 1
+        style: green
+        badge: 核心提炼
+        text: "拓扑约束抓两招：**验证顺序靠 `pos` 表比位置**，**逆序加弧判环靠原图搜反向可达 `v -> u`**。"
+
+  - type: content
+    kicker: 课堂检查
+    title: 课堂检查：三道容易混淆的拓扑辨析题
+    blocks:
+      - type: section
+        beat: 1
+        title: 用具体数据推演下面三问
         items:
-          - 原序合法意味着每条原图路径上的位置严格递增。
-          - 若pos[u]<pos[v]，原图不可能存在从v回到u的路径。
-          - 新增u到v与原序方向一致，直接返回原序仍可用。
-          - 只有逆序且非自环的分支需要查询v到u。
-  - type: content
-    kicker: 答案代码
-    title: 只检查反向可达性（1/3）
-    blocks:
-      - type: code
-        text: |-
-          bool reachable(const Graph *G,int x,int target,unsigned char seen[]) {
-              if (x==target) return true;
-              seen[x]=1;
-              for (const Arc *e=G->head[x];e!=NULL;e=e->next)
-                  if (!seen[e->to] && reachable(G,e->to,target,seen)) return true;
-              return false;
-          }
-  - type: content
-    kicker: 答案代码
-    title: 只检查反向可达性（2/3）
-    blocks:
-      - type: code
-        text: |-
-          State classifyArc(const Graph *G,const int sigma[],int u,int v) {
-              if (u==v) return CYCLE;
-              int pu=-1,pv=-1;
-              for (int i=0;i<G->V;++i) {
-                  if (sigma[i]==u) pu=i;
-                  if (sigma[i]==v) pv=i;
-              }
-              if (pu<pv) return ORDER_OK;
-  - type: content
-    kicker: 答案代码
-    title: 只检查反向可达性（3/3）
-    blocks:
-      - type: code
-        text: |-
-          unsigned char *seen=(unsigned char*)calloc(G->V,1);
-              if (seen==NULL) abort();
-              bool back=reachable(G,v,u,seen);
-              free(seen);
-              return back ? CYCLE : REORDER;
-          }
-  - type: content
-    kicker: 解题过程
-    title: 加弧分类题的思想段按判定顺序写
-    blocks:
-      - type: bullets
+          - "1. 图含弧 `0->2, 1->2, 1->3, 2->4, 3->4`，给定序列 `[2, 1, 0, 3, 4]`。若误写成比较顶点编号 `u < v`，会漏判哪些弧？"
+          - "2. 原 DAG 含弧 `0->2, 1->2, 2->3`，原序 `[0, 1, 2, 3]`，新增弧 `1 -> 0` 为何不能直接判成有环？"
+          - "3. 同一原图新增弧 `3 -> 0`，应当在未修改的原图里从哪个顶点出发、搜到哪个顶点？"
+      - type: card
+        beat: 2
+        style: slate
+        title: 自测提示（参考答案见下一页）
         items:
-          - 若u=v，新增自环，返回成环。
-          - 在合法原序中找到两个端点的位置，顺序一致则原序仍可用。
-          - 顺序相反时，在未修改的原图中搜索v是否可达u。
-          - 可达则成环，不可达则图仍无环但需要重排。
-  - type: content
-    kicker: 解题过程
-    title: 按分支写出时间与空间
-    blocks:
-      - type: bullets
-        items:
-          - 自环分支 O(1)；只比较原序位置的分支 O(V)。
-          - 必要时搜索原图 v 到 u，最坏 O(V+E)。
-          - 总最坏时间 O(V+E)。
-          - seen 数组与递归栈各至多 O(V)，辅助空间 O(V)。
-  - type: content
-    kicker: 解题过程
-    title: 普通可达搜索的汇合点只需展开一次
-    blocks:
-      - type: diagram
-        nodes:
-          - id: v
-            text: v
-            x: 8
-            'y': 48
-            shape: ellipse
-            highlight: true
-          - id: a
-            text: a
-            x: 31
-            'y': 15
-            shape: ellipse
-            highlight: true
-          - id: b
-            text: b
-            x: 31
-            'y': 81
-            shape: ellipse
-          - id: x
-            text: x
-            x: 57
-            'y': 48
-            shape: ellipse
-            highlight: true
-          - id: 'y'
-            text: 'y'
-            x: 80
-            'y': 48
-            shape: ellipse
-            highlight: true
-          - id: u
-            text: u
-            x: 91
-            'y': 90
-            shape: ellipse
-        edges:
-          - from: v
-            to: a
-            directed: true
-          - from: v
-            to: b
-            directed: true
-          - from: a
-            to: x
-            directed: true
-          - from: b
-            to: x
-            directed: true
-          - from: x
-            to: 'y'
-            directed: true
-        labels: []
-        caption: 查询v到孤立顶点u。先沿a搜索x及其后继，沿b再次遇到x时可直接跳过。
-      - type: bullets
-        items:
-          - 这里没有经过指定点或精确长度条件，后续可达目标保持不变。
-  - type: content
-    kicker: 解题过程
-    title: 课堂检查：三类容易混淆的错误
-    blocks:
-      - type: bullets
-        items:
-          - 图的弧为0到2、1到2、1到3、2到4、3到4。
-          - 候选序列[2,1,0,3,4]若只检查顶点编号u<v，会漏掉什么？
-          - 原图0到2、1到2、2到3，原序[0,1,2,3]：新增1到0为何不能直接判环？
-          - 新增3到0时，应搜索哪两个顶点、哪个方向？
+          - "在草稿纸上先把 `pos` 表列出来，再对着图走一遍反向路径，一分钟就能全核对清。"
+
   - type: content
     kicker: 检查答案
-    title: 课堂检查参考
+    title: 课堂检查参考答案
     blocks:
-      - type: bullets
-        items:
-          - 序列中pos[0]=2、pos[2]=0，违反0到2；仅比较编号0<2会漏判。
-          - 新增1到0后可用[1,0,2,3]，旧序失效但无环。
-          - 新增3到0应查原图0到3；路径0、2、3存在，所以成环。
+      - type: table
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.2, 7.8]
+        head: ["检查题", "标准参考答案"]
+        rows:
+          - ["1. 漏判哪些弧", "序列 `[2,1,0,3,4]` 得 `pos[2]=0, pos[1]=1, pos[0]=2`。违例弧有两条：**`0 -> 2`** 与 **`1 -> 2`**；且本图每条弧都是小编号指向大编号，误比编号对任何排列都会返回 `true`。"]
+          - ["2. 加 `1->0` 为何无环", "虽然原序 `[0,1,2,3]` 失效，但原图从 `0` 只能到 `2, 3`、到不了 `1`，不存在 `0 -> ... -> 1` 路径，可重排为合法序 `[1,0,2,3]`。"]
+          - ["3. 加 `3->0` 搜哪方向", "新增 `u -> v = 3 -> 0`，应在未修改的原图中查 **`v -> u`（即 `0` 到 `3`）** 的可达性；因原图有 `0 -> 2 -> 3`，故闭合出环 `0 -> 2 -> 3 -> 0`。"]

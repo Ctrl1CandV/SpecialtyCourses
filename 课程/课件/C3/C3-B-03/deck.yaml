@@ -1,592 +1,380 @@
 meta:
   id: C3-B-03
   title: 线性表综合题的读题与实现
-  stage: B解题
+  stage: 真题精讲
   instructor: 牙膏学长
-  duration: 48min
-  page_minutes: [1, 2, 2, 3, 1, 3, 2, 2, 2, 2, 2, 2, 2, 1, 3, 2, 3, 2, 2, 2, 2, 2, 3, 0]
+  duration: 27min
+  page_minutes: [2, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1, 2, 2, 2, 2, 0]
 slides:
   - type: cover
-    kicker: 重邮802 数据结构代码课程
-    title: 数据结构冲刺阶段
-    subtitle: 线性表综合题的读题与实现
-    meta: 主讲：牙膏学长 ｜ 资料答疑：伴梦研途QQ群
+    kicker: 重邮802 数据结构冲刺课程
+    title: 线性表综合题的读题与实现
+    subtitle: 真题精讲第3节 · 把题干限制直接翻译成指针与栈代码
+    meta: 阶段：真题精讲 ｜ 主讲：牙膏学长 ｜ 预计27分钟 ｜ 资料答疑：伴梦研途QQ群
+    roadmap:
+      - tag: "01"
+        title: "模拟题 · 有序单链表差集 A - B"
+        desc: "双指针同步扫描，原地删 `A` 并释放结点。牢记连续删除时 `prev` 不动、先取后继再 `free`。"
+      - tag: "02"
+        title: "综合题 · 循环单链表括号匹配"
+        desc: "带头循环表以 `p != L` 终止，顺序栈验配对。牢记过程匹配与终态栈空两关缺一不可。"
+
   - type: content
-    kicker: 解题过程
-    title: 先把题干限制改写为实现要求
+    kicker: 读题方法
+    title: 先把题干里的每个限制翻译成代码约束
     blocks:
       - type: table
-        head:
-          - 题干
-          - 对应实现
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [2.4, 3.8, 3.8]
+        head: ["题干常见限制", "对应的代码实现要求", "漏看会出什么错"]
         rows:
-          - - 严格递增
-            - 两个游标可以单向推进
-          - - 只改 A，B 不变
-            - 只删除 A 的结点
-          - - 不新建数据结点
-            - 重连并释放已有结点
-          - - 头结点地址不变
-            - 保存前驱，从 A 开始
-          - - 保留相对次序
-            - 保留段直接沿用原 next
+          - ["严格递增有序", "双指针单趟同步推进，无需嵌套搜索", "写成 `O(mn)` 双层循环丢效率分"]
+          - ["原地删除并释放", "维护前驱 `prev`，先存后继再 `free`", "先 `free(pa)` 再读 `pa->next` 非法访问"]
+          - ["带头循环单链表", "从 `L->next` 起步，循环条件写 `p != L`", "写 `p != NULL` 合法串死循环并误读头结点"]
+          - ["三类括号嵌套匹配", "开辅助栈存左括号，右括号验非空与栈顶", "只统计左右括号数量，漏判 `([)]`"]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 审题原则
+        text: "综合题常把多个基础考点拼在一起——动笔前把题干限制逐条圈出来，直接对应到循环条件和边界判断。"
+
   - type: content
-    kicker: 解题过程
-    title: 模拟卷一：求 A 与 B 的差集
+    kicker: 题一 · 题意与三分支
+    title: 求有序链表差集 A - B：题意限制与三分支推进
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 题意约定与三指针初始化
+        font_size: 16.5
         items:
-          - A、B 均带头结点，数据严格递增，且没有共享结点。
-          - 删除并释放 A 中所有也出现在 B 中的结点，B 不变。
-          - A 保留结点的原顺序，不新建数据结点，头结点地址不变。
-          - 空表允许；写基本思想、C 实现、时间和辅助空间。
+          - "`A`、`B` 均**带头结点**且元素**严格递增**、无共享结点；只删除释放 `A` 中命中 `B` 的结点，`B` 全程只读。"
+          - "初始化 `prev = A`（指向最后一个确定保留的结点）、`pa = A->next`、`pb = B->next`。"
+      - type: table
+        beat: 2
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.4, 3.3, 4.3]
+        head: ["当前比较", "严格递增推出的含义", "指针动作"]
+        rows:
+          - ["`pa->data < pb->data`", "`B` 后面只会更大，`pa` 不可能在 `B` 中", "保留 `pa`：`prev = pa; pa = pa->next;`"]
+          - ["`pa->data > pb->data`", "`pb` 偏小，向 `pa` 追赶", "`pb = pb->next;`（`prev, pa` 不动）"]
+          - ["`pa->data == pb->data`", "命中删除，且严格递增无重复值", "**删 `pa` 且 `prev` 不动**，`pa, pb` 均后移"]
+        highlight_rows: [3]
+
   - type: content
-    kicker: 解题过程
-    title: 三种比较分别意味着什么
+    kicker: 题一 · 过程推演
+    title: 用小样例走一遍：A = [1, 2, 3, 5] 与 B = [2, 3, 4]
     blocks:
       - type: table
-        head:
-          - 比较
-          - 结论
-          - 操作
+        beat: 1
+        font_size: 16
+        col_ratios: [1.4, 1.4, 4.6, 2.6]
+        head: ["pa", "pb", "比较与动作", "执行后 prev"]
         rows:
-          - - pa->data < pb->data
-            - pa 不会再匹配 B 后面的值
-            - 保留 A 当前结点
-          - - pa->data > pb->data
-            - pb 不可能匹配 A 余段
-            - 只推进 B
-          - - 两者相等
-            - A 当前结点属于交集
-            - 从 A 删除并释放
+          - ["`1`", "`2`", "`1 < 2`，保留 `1`，同步前移 `prev` 与 `pa`", "`1`"]
+          - ["`2`", "`2`", "相等 → 删 `2` 并 `free`，`pa` 到 `3`、`pb` 到 `3`", "**仍为 `1`**"]
+          - ["`3`", "`3`", "相等 → 删 `3` 并 `free`，`pa` 到 `5`、`pb` 到 `4`", "**仍为 `1`**"]
+          - ["`5`", "`4`", "`5 > 4`，`pb` 到 `NULL` 结束，`A` 剩 `[1, 5]`", "`1`"]
+        highlight_rows: [2, 3]
+      - type: banner
+        beat: 2
+        style: amber
+        badge: 核心不变量
+        text: "`prev` 永远指向**最后一个确定保留的结点**：只有确认保留 `pa` 时才跟进，删除 `pa` 时必须原地不动。"
+
   - type: content
-    title: 第一次相等时，prev仍指向保留的1
+    kicker: 题一 · 连续删除图解
+    title: 连续命中时：为什么删除结点后 prev 不能前进？
     blocks:
       - type: diagram
+        beat: 1
+        title: "删掉结点 2 后：prev 稳留在 1，直接充当下一个待删结点 3 的前驱"
+        h: 2.35
         nodes:
-          - id: a1
-            text: '1'
-            x: 10
-            'y': 28
-            shape: rect
-            highlight: true
-          - id: a2
-            text: '2'
-            x: 30
-            'y': 28
-            shape: rect
-            highlight: true
-          - id: a3
-            text: '3'
-            x: 50
-            'y': 28
-            shape: rect
-          - id: a5
-            text: '5'
-            x: 70
-            'y': 28
-            shape: rect
-          - id: a7
-            text: '7'
-            x: 90
-            'y': 28
-            shape: rect
-          - id: b2
-            text: '2'
-            x: 30
-            'y': 73
-            shape: rect
-            highlight: true
-          - id: b3
-            text: '3'
-            x: 50
-            'y': 73
-            shape: rect
-          - id: b4
-            text: '4'
-            x: 70
-            'y': 73
-            shape: rect
-          - id: b5
-            text: '5'
-            x: 90
-            'y': 73
-            shape: rect
+          - {id: h, text: "A(头)", x: 10, y: 52, shape: round, highlight: muted}
+          - {id: n1, text: "1 (prev)", x: 30, y: 52, shape: round, highlight: true}
+          - {id: n2, text: "2 (free)", x: 52, y: 52, shape: round, highlight: red}
+          - {id: n3, text: "3 (新pa)", x: 74, y: 52, shape: round, highlight: amber}
+          - {id: n5, text: "5", x: 92, y: 52, shape: round}
         edges:
-          - from: a1
-            to: a2
-            directed: true
-          - from: a2
-            to: a3
-            directed: true
-          - from: a3
-            to: a5
-            directed: true
-          - from: a5
-            to: a7
-            directed: true
-          - from: b2
-            to: b3
-            directed: true
-          - from: b3
-            to: b4
-            directed: true
-          - from: b4
-            to: b5
-            directed: true
+          - {from: h, to: n1}
+          - {from: n1, to: n3, highlight: green, label: "prev->next = pa"}
+          - {from: n3, to: n5}
         labels:
-          - text: prev
-            x: 10
-            'y': 8
-          - text: pa
-            x: 30
-            'y': 8
-          - text: pb
-            x: 30
-            'y': 94
-          - text: A余段
-            x: 79
-            'y': 8
-          - text: B保持不变
-            x: 75
-            'y': 94
-        caption: 省略两表头结点与尾部NULL，仅展示当前相关连接。
-      - type: bullets
+          - {text: "若误写 prev = pa，下轮删 3 直接断链", x: 52, y: 88, style: red}
+      - type: section
+        beat: 2
+        title: 对比正确做法与错写 `prev = pa`
         items:
-          - A当前值等于B当前值，需要删A中的2。
-          - 下一数据结点是3，删除前先保存它的地址。
+          - "**正确**：删 `2` 后 `prev` 留在 `1`，下轮命中 `3` 时 `1->next` 直接改指向 `5`，连续删多少个都不会断链。"
+          - "**错写 `prev = pa`**：删 `2` 后若把 `prev` 挪到 `3`，下轮再删 `3` 时 `prev` 指着正在释放的结点自己，链表断掉。"
+
   - type: content
-    kicker: 解题过程
-    title: 用连续删除检查前驱
+    kicker: 题一 · 完整代码
+    title: listDifference：完整实现与内存释放顺序
     blocks:
-      - type: table
-        head:
-          - 当前 A 游标
-          - 当前 B 游标
-          - 动作
-          - 保留前驱
-        rows:
-          - - '1'
-            - '2'
-            - 保留1
-            - '1'
-          - - '2'
-            - '2'
-            - 删2
-            - '1'
-          - - '3'
-            - '3'
-            - 删3
-            - '1'
-          - - '5'
-            - '4'
-            - B前进到5
-            - '1'
-          - - '5'
-            - '5'
-            - 删5
-            - '1'
-          - - '7'
-            - 空
-            - 结束，7自然保留
-            - '1'
-  - type: content
-    title: 删掉2后，prev继续为下一个删除提供前驱
-    blocks:
-      - type: diagram
-        nodes:
-          - id: a1
-            text: '1'
-            x: 10
-            'y': 28
-            shape: rect
-            highlight: true
-          - id: a3
-            text: '3'
-            x: 50
-            'y': 28
-            shape: rect
-            highlight: true
-          - id: a5
-            text: '5'
-            x: 70
-            'y': 28
-            shape: rect
-          - id: a7
-            text: '7'
-            x: 90
-            'y': 28
-            shape: rect
-          - id: b2
-            text: '2'
-            x: 30
-            'y': 73
-            shape: rect
-          - id: b3
-            text: '3'
-            x: 50
-            'y': 73
-            shape: rect
-            highlight: true
-          - id: b4
-            text: '4'
-            x: 70
-            'y': 73
-            shape: rect
-          - id: b5
-            text: '5'
-            x: 90
-            'y': 73
-            shape: rect
-        edges:
-          - from: a1
-            to: a3
-            directed: true
-          - from: a3
-            to: a5
-            directed: true
-          - from: a5
-            to: a7
-            directed: true
-          - from: b2
-            to: b3
-            directed: true
-          - from: b3
-            to: b4
-            directed: true
-          - from: b4
-            to: b5
-            directed: true
-        labels:
-          - text: prev
-            x: 10
-            'y': 8
-          - text: pa
-            x: 50
-            'y': 8
-          - text: pb
-            x: 50
-            'y': 94
-          - text: B原结点2仍在
-            x: 24
-            'y': 94
-        caption: A中的2已经释放。pa、pb都来到3，下一步继续删除A中的3。
-      - type: bullets
-        items:
-          - prev->next仍等于pa，前驱关系继续成立。
-          - 若此时prev=pa，prev会指向下一次要释放的结点。
-  - type: content
-    kicker: 答案代码
-    title: 差集的完整实现（1/2）
-    blocks:
-      - type: code
-        text: |-
-          void listDifference(DiffNode *A, const DiffNode *B) {
-              DiffNode *prev = A, *pa = A->next;
-              const DiffNode *pb = B->next;
-              while (pa != NULL && pb != NULL) {
-                  if (pa->data < pb->data) {
-                      prev = pa; pa = pa->next;
-                  } else if (pa->data > pb->data) {
-                      pb = pb->next;
-                  } else {
-  - type: content
-    kicker: 答案代码
-    title: 差集的完整实现（2/2）
-    blocks:
-      - type: code
-        text: |-
-          DiffNode *old = pa;
-                      pa = pa->next;
-                      prev->next = pa;
-                      free(old);
-                      pb = pb->next;
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "listDifference · 完整参考代码"
+            tag: "O(m+n) · O(1)"
+            highlight_lines: [4, 10, 11, 12, 13]
+            text: |
+              void listDifference(DiffNode *A, const DiffNode *B) {
+                  DiffNode *prev = A, *pa = A->next;
+                  const DiffNode *pb = B->next;
+                  while (pa != NULL && pb != NULL) {
+                      if (pa->data < pb->data) {
+                          prev = pa; pa = pa->next;
+                      } else if (pa->data > pb->data) {
+                          pb = pb->next;
+                      } else {
+                          DiffNode *old = pa;
+                          pa = pa->next;
+                          prev->next = pa;
+                          free(old);
+                          pb = pb->next;
+                      }
                   }
               }
-          }
+        right:
+          - type: section
+            beat: 2
+            title: 盯住两处关键细节
+            items:
+              - "**释放顺序**：第 10–13 行先用 `old` 接住待删结点 → `pa = pa->next` 提前拿走后继 → `prev->next = pa` 缝合 → 最后 `free(old)`。"
+              - "**严禁先释放再读**：若先 `free(pa)` 再读 `pa->next`，属于释放后非法访问。"
+              - "**结束条件**：`B` 先到尾时 `A` 剩余结点天然保留；`A` 先到尾已无可删，直接结束。"
+
   - type: content
-    title: 释放结点之前必须取得仍要使用的地址
+    kicker: 题一 · 考场答法
+    title: 有序链表差集：算法思想、复杂度与边界
+    blocks:
+      - type: section
+        beat: 1
+        title: 写给阅卷老师的算法思想与复杂度
+        divider: true
+        items:
+          - "**思路**：令 `prev = A`、`pa = A->next`、`pb = B->next` 同步扫两递增链；`pa` 小则保留并双进，`pb` 小则推进 `pb`，相等则摘删释放 `pa` 并推进 `pa`、`pb`（`prev` 不动），任一到空结束。"
+          - "**时间复杂度**：每次循环至少前移 `pa` 或 `pb` 一步，合计最多 `m + n` 步 → **`O(m + n)`**。"
+          - "**空间复杂度**：只用 `prev`、`pa`、`pb`、`old` 四个指针 → **`O(1)`**。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 边界核对清单
+        items:
+          - "`A` 或 `B` 为空表：循环不进直接结束；全命中时 `A` 正确变成空表 `A->next == NULL`；无交集时 `A` 原样保留。"
+
+  - type: content
+    kicker: 题二 · 循环表结构
+    title: 带头循环单链表括号匹配：先锁死终止条件
+    blocks:
+      - type: split
+        ratios: [0.54, 0.46]
+        left:
+          - type: diagram
+            beat: 1
+            title: "带头循环表：从 L->next 出发，扫描直到 p == L 回到头结点"
+            nodes:
+              - {id: h, text: "L(头)", x: 10, y: 46, shape: round, highlight: true}
+              - {id: c1, text: "(", x: 30, y: 46, shape: round}
+              - {id: c2, text: "[", x: 50, y: 46, shape: round}
+              - {id: c3, text: "]", x: 70, y: 46, shape: round}
+              - {id: c4, text: ")", x: 90, y: 46, shape: round}
+            edges:
+              - {from: h, to: c1, highlight: green}
+              - {from: c1, to: c2}
+              - {from: c2, to: c3}
+              - {from: c3, to: c4}
+              - {from: c4, to: h, highlight: red, label: "尾结点回指 L"}
+            labels:
+              - {text: "for (p = L->next; p != L; p = p->next)", x: 50, y: 86, style: green}
+        right:
+          - type: section
+            beat: 2
+            title: 题意约定与循环表头号坑
+            items:
+              - "**本讲约定忽略普通字符**：结点存字符 `ch`，字母、数字等非括号字符直接跳过，只校验 `()[]{}`。"
+              - "**空表合法**：空循环表满足 `L->next == L`，循环零次执行返回 `true`。"
+              - "**终止必写 `p != L`**：循环表无 `NULL`，错写 `p != NULL` 会让合法串永远停不下来，还会把头结点当数据读。"
+
+  - type: content
+    kicker: 题二 · 失败场景分类
+    title: 计数相等仍可能非法：三类失败场景汇总
     blocks:
       - type: table
-        head:
-          - 步骤
-          - 语句
-          - 需要保证的事实
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [2.0, 4.2, 3.8]
+        head: ["典型输入", "结果与原因", "代码拦截位置"]
         rows:
-          - - 保存待删地址
-            - old=pa
-            - 最后仍能释放原结点
-          - - 先取后继
-            - pa=pa->next
-            - 当前pa尚未释放
-          - - 恢复保留链
-            - prev->next=pa
-            - 前驱越过待删结点
-          - - 释放原结点
-            - free(old)
-            - 此后不再读old的字段
-      - type: bullets
-        items:
-          - 相等分支中prev不动，pb只向后移动一次。
+          - ["`([)]`", "失败：左右计数全相等，但交叉嵌套非法", "读 `)` 时栈顶是 `[`，类型不匹配"]
+          - ["`()` 后多 `)`", "失败：孤立右括号，无左括号可配", "读 `)` 时 `top == -1` 空栈拦截"]
+          - ["`([`", "失败：扫描全程无错，但左括号未闭合", "循环结束 `top != -1` 拦截"]
+          - ["空表 / `abc`", "合法：无违例且终态栈空", "返回 `true`"]
+        error_rows: [1, 2, 3]
+        highlight_rows: [4]
+      - type: banner
+        beat: 2
+        style: amber
+        badge: 选栈依据
+        text: "最后打开的左括号必须**最先闭合**，只有后进先出的栈能随时维护“最近一个未闭合左括号”。"
+
   - type: content
-    kicker: 解题过程
-    title: 把答案中的理由写具体
-    blocks:
-      - type: bullets
-        items:
-          - 基本思想：双游标比较；保留较小的 A，跳过较小的 B，相等时删除 A。
-          - 正确性：有序性保证被跳过的值不再与另一表余段匹配。
-          - 时间 O(m+n)：每个游标只单向扫描一次。
-          - 辅助空间 O(1)：只用固定数量指针，不复制原结点。
-  - type: content
-    title: 差集算法的完整思想段
-    blocks:
-      - type: bullets
-        items:
-          - pa、pb指两表首元，prev初始指A头结点，始终是pa的保留前驱。
-          - A值较小则保留并推进A，B值较小只推进B。
-          - 相等时从A重连删除并释放当前结点，prev不动，两游标后移。
-          - 任一表结束即停止。B用尽时A余段保留，全程不改B。
-  - type: content
-    kicker: 解题过程
-    title: 机构题解改编：循环表中的括号
-    blocks:
-      - type: bullets
-        items:
-          - 带头结点 L 的循环单链表存字符，最多 BCAP 个数据结点。
-          - 判断圆括号、方括号、花括号是否正确嵌套；其他字符忽略。
-          - 空表达式返回 true；不得修改链表。
-          - 写出思想、完整代码及时间和辅助空间。
-  - type: content
-    title: 循环表的扫描终点是回到头结点
-    blocks:
-      - type: diagram
-        nodes:
-          - id: head
-            text: L
-            x: 20
-            'y': 25
-            shape: rect
-          - id: open
-            text: (
-            x: 80
-            'y': 25
-            shape: rect
-            highlight: true
-          - id: x
-            text: x
-            x: 80
-            'y': 75
-            shape: rect
-          - id: close
-            text: )
-            x: 20
-            'y': 75
-            shape: rect
-        edges:
-          - from: head
-            to: open
-            directed: true
-          - from: open
-            to: x
-            directed: true
-          - from: x
-            to: close
-            directed: true
-          - from: close
-            to: head
-            directed: true
-        labels:
-          - text: 头结点，不读字符
-            x: 20
-            'y': 7
-          - text: p从这里开始
-            x: 80
-            'y': 7
-        caption: 数据字符依次为(、x、)，最后一个结点回到L。
-      - type: bullets
-        items:
-          - p从L->next出发，只在p!=L时读取p->ch。
-          - 改成p!=NULL会绕圈，并把头结点当数据。
-  - type: content
-    kicker: 解题过程
-    title: 计数相等仍可能不匹配
+    kicker: 题二 · 工具分界
+    title: 单类括号只需一个计数器，三类混用才必须用栈
     blocks:
       - type: table
-        head:
-          - 输入
-          - 左括号数与右括号数
-          - 是否匹配
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.2, 2.3, 5.5]
+        head: ["括号范围", "所需辅助结构", "为什么够用 / 不够用"]
         rows:
-          - - ([a]+{b})
-            - 相等
-            - 是
-          - - ([)]
-            - 相等
-            - 否，类型交叉
-          - - ())(
-            - 相等
-            - 否，前缀已多出右括号
-          - - abc
-            - 均为0
-            - 是
+          - ["仅圆括号 `()`", "1 个整数计数器 `cnt`", "遇 `(` 加 1、遇 `)` 减 1；全程 `cnt >= 0` 且扫完 `cnt == 0` 即等价合法"]
+          - ["**三类混用 `() [] {}`**", "**顺序栈 `st`**", "对 `([)]` 三个计数器全归 0 却是非法交叉，必须靠栈记住最近未闭合类型"]
+        highlight_rows: [2]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 选工具界线
+        text: "单类括号只需记嵌套深度（一个整数）；多类括号混用必须记住打开的**先后顺序**，所以一定要用栈。"
+
   - type: content
-    title: 读到右圆括号时，栈顶方括号必须先匹配
-    blocks:
-      - type: diagram
-        nodes:
-          - id: bottom
-            text: (
-            x: 40
-            'y': 76
-            shape: rect
-          - id: top
-            text: '['
-            x: 40
-            'y': 30
-            shape: rect
-            highlight: true
-          - id: current
-            text: )
-            x: 82
-            'y': 30
-            shape: rect
-            highlight: true
-        edges:
-          - from: top
-            to: current
-            label: 类型不同
-            directed: false
-        labels:
-          - text: st[0]，栈底
-            x: 16
-            'y': 76
-          - text: top=1
-            x: 18
-            'y': 30
-          - text: 当前字符
-            x: 82
-            'y': 7
-        caption: 输入([)]正在读取第3个字符，尚未匹配的左括号栈为(、[。
-      - type: bullets
-        items:
-          - 最近的左括号[尚未闭合，不能越过它去匹配下方的(。
-          - 当前即返回false，后续字符不能修复已经交叉的嵌套。
-  - type: content
-    kicker: 解题过程
-    title: 跟踪括号入栈与配对
+    kicker: 题二 · 合法追踪
+    title: 跟踪 (a[b]) 入栈配对：牢记两关缺一不可
     blocks:
       - type: table
-        head:
-          - 字符或连续片段
-          - 栈底到栈顶
-          - 动作
+        beat: 1
+        font_size: 15.5
+        col_ratios: [1.5, 3.3, 3.4, 1.8]
+        head: ["当前字符", "处理动作", "执行后栈（底 → 顶）", "top"]
         rows:
-          - - (
-            - (
-            - 入栈
-          - - '['
-            - ([
-            - 入栈
-          - - a
-            - ([
-            - 忽略
-          - - ']'
-            - (
-            - 与 [ 配对后出栈
-          - - +{b}
-            - (
-            - 跳过 + 和 b，{ 入栈后与 } 配对出栈
-          - - )
-            - 空
-            - 配对，扫描结束后成功
+          - ["`(`", "左括号入栈", "`(`", "`0`"]
+          - ["`a`", "非括号字符，忽略", "`(`", "`0`"]
+          - ["`[`", "左括号入栈", "`(`, `[`", "`1`"]
+          - ["`b`", "非括号字符，忽略", "`(`, `[`", "`1`"]
+          - ["`]`", "非空且与栈顶 `[` 匹配 → 出栈", "`(`", "`0`"]
+          - ["`)`", "非空且与栈顶 `(` 匹配 → 出栈", "空栈", "`-1`"]
+        highlight_rows: [5, 6]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 合法双关
+        text: "返回 `true` 须过两关：**① 扫描全程每个右括号均遇非空栈且匹配栈顶**；**② 回到 `L` 后栈为空（`top == -1`）**。"
+
   - type: content
-    title: 成功条件包括过程合法与最终栈空
+    kicker: 题二 · 完整代码
+    title: matchPair 与 bracketsMatch：完整实现与四处核对
     blocks:
-      - type: table
-        head:
-          - 输入
-          - 失败位置
-          - 应执行的判断
-        rows:
-          - - )a
-            - 第一个字符
-            - 栈空时不能读取st[top]
-          - - ([)]
-            - 读到第一个右圆括号
-            - 检查与栈顶是否同类
-          - - ((a)
-            - 扫描结束
-            - 栈中还有一个左圆括号
-          - - abc
-            - 扫描结束，栈始终空
-            - 返回true
-      - type: bullets
-        items:
-          - 每个右括号都匹配成功，仍不代表所有左括号已经闭合。
-  - type: content
-    kicker: 答案代码
-    title: 括号匹配的实现（1/2）
-    blocks:
-      - type: code
-        text: |-
-          bool matchPair(char a, char b) {
-              return (a=='(' && b==')') || (a=='[' && b==']') ||
-                     (a=='{' && b=='}');
-          }
-          bool bracketsMatch(const CharNode *L) {
-              char st[BCAP]; int top = -1;
-              for (const CharNode *p=L->next; p!=L; p=p->next) {
-                  char c = p->ch;
-  - type: content
-    kicker: 答案代码
-    title: 括号匹配的实现（2/2）
-    blocks:
-      - type: code
-        text: |-
-          if (c=='(' || c=='[' || c=='{') st[++top]=c;
-                  else if (c==')' || c==']' || c=='}') {
-                      if (top==-1 || !matchPair(st[top],c)) return false;
-                      --top;
-                  }
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "matchPair & bracketsMatch · 完整参考代码"
+            tag: "O(n) · O(BCAP)"
+            highlight_lines: [7, 10, 13, 17]
+            text: |
+              bool matchPair(char a, char b) {
+                  return (a=='(' && b==')') || (a=='[' && b==']')
+                      || (a=='{' && b=='}');
               }
-              return top==-1;
-          }
+              bool bracketsMatch(const CharNode *L) {
+                  char st[BCAP]; int top = -1;
+                  for (const CharNode *p=L->next; p!=L; p=p->next) {
+                      char c = p->ch;
+                      if (c=='(' || c=='[' || c=='{') {
+                          if (top==BCAP-1) return false;
+                          st[++top]=c;
+                      } else if (c==')' || c==']' || c=='}') {
+                          if (top==-1 || !matchPair(st[top],c)) return false;
+                          --top;
+                      }
+                  }
+                  return top==-1;
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 按执行顺序核对四处
+            items:
+              - "**第 7 行**：`p != L` 终结带头循环单链表。"
+              - "**第 10 行**：入栈前判 `top == BCAP - 1` 防静态栈溢出；第 12 行写 `else if` 跳过普通字符。"
+              - "**第 13 行**：`top == -1` 写在 `||` 左边，空栈时靠短路防越界读 `st[-1]`。"
+              - "**第 17 行**：末尾写 `return top == -1` 拦截未闭合左括号。"
+
   - type: content
-    kicker: 解题过程
-    title: 综合题的复杂度与边界
+    kicker: 题二 · 代价与约定
+    title: 括号匹配：算法思想与复杂度说明
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 写给阅卷老师的完整答法
+        divider: true
         items:
-          - 字符逐个扫描，匹配检查为 O(1)，总时间 O(n)。
-          - 栈的逻辑使用量最坏 O(n)；当前定容实现分配 O(BCAP)。
-          - 空表：L->next=L，返回 true；不访问头结点的字符域。
-          - 链表和栈不能共用停止条件；返回 false 时也没有修改输入。
+          - "**思路**：顺序栈 `st` 初始 `top = -1`；从 `L->next` 扫至 `p == L`，左括号判未满后入栈，右括号判非空并与栈顶配对后出栈，其余字符忽略，结束返回 `top == -1`。"
+          - "**时间复杂度**：链表 `n` 个结点各扫一次，每个左括号至多入栈、出栈各一次 → **`O(n)`**。"
+          - "**空间复杂度**：本代码静态开 `st[BCAP]` 按 **`O(BCAP)`** 算；若像原答案先数结点数 `n` 再动态申请，则为严格 **`O(n)`**。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 考场审题补注
+        items:
+          - "若题干未明确写死栈容量或是否含普通字符，可在代码上方用一行简短注释说明容量假设（如 `BCAP`）及忽略非括号字符。"
+
   - type: content
-    title: 括号匹配题的完整思想段
+    kicker: 全课复盘
+    title: 两道线性表综合题核心要点速查
     blocks:
-      - type: bullets
-        items:
-          - 从L->next扫描至再次到L，用栈记录尚未匹配的左括号。
-          - 左括号入栈，普通字符忽略，右括号必须与非空栈顶同类。
-          - 匹配后出栈，失配立即失败，扫描结束且栈空才成功。
-          - 时间O(n)。逻辑栈深最坏n，当前定容数组分配BCAP格。
+      - type: table
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.0, 2.2, 3.8, 2.0]
+        head: ["综合题", "结构与入口", "最容易扣分的细节", "时间 / 空间"]
+        rows:
+          - ["有序链表差集", "带头严格递增链，`prev=A`", "删后 `prev` 不动；先 `pa=pa->next` 再 `free(old)`；不改 `B`", "`O(m+n)` / `O(1)`"]
+          - ["循环表括号匹配", "带头循环表，`p=L->next`", "终止 `p!=L`；`top==-1` 放 `||` 前；末尾 `return top==-1`", "`O(n)` / `O(BCAP)` 或 `O(n)`"]
+      - type: banner
+        beat: 1
+        style: green
+        badge: 答题习惯
+        text: "写线性表综合题：先写清数据结构形态（有无头、是否循环），再用 1 个极端反例验指针推进与空栈判断。"
+
   - type: content
-    kicker: 解题过程
-    title: 课堂检查：修改后的程序错在哪里
+    kicker: 课堂检查
+    title: 课堂检查：以下三处改动错在哪里？请给反例
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 请逐题分析这三处错误改动
         items:
-          - 删除差集结点后执行 prev=pa，会影响哪一种输入？
-          - 括号匹配把 p!=L 改为 p!=NULL，能否结束？
-          - 括号匹配遇到右括号只执行 --top，不检查类型。
-          - 各给一个反例，并写出修复语句。
+          - "**改动 1（差集题）**：相等分支删掉 `pa` 并推进后，顺手多写了一句 `prev = pa;`，哪类输入会出错？"
+          - "**改动 2（括号匹配）**：循环条件把 `p != L` 改成 `p != NULL`，程序还能正常停下来吗？"
+          - "**改动 3（括号匹配）**：遇到右括号只判非空就 `--top`，不调用 `matchPair`，哪类输入会被误判合法？"
+      - type: card
+        beat: 2
+        style: slate
+        title: 课后自测要求（答案见下一页）
+        items:
+          - "请为三处改动各构造一个**最小反例**，写明破坏后果与正确修复语句，完成后核对下一页参考答案。"
+
   - type: content
     kicker: 检查答案
-    title: 课堂检查参考
+    title: 课堂检查参考答案
     blocks:
-      - type: bullets
-        items:
-          - 连续命中如 A=[2,3]、B=[2,3]：prev 必须仍指头结点。
-          - 循环表不会走到 NULL，应以回到 L 结束。
-          - ([)] 总数相等但嵌套错误，必须检查当前右括号与栈顶类型。
+      - type: table
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.2, 4.2, 3.6]
+        head: ["错误改动", "最小反例与破坏后果", "正确修复"]
+        rows:
+          - ["差集删后 `prev = pa`", "连续命中 `A=[2,3], B=[2,3]`：删 `2` 后 `prev` 跳到 `3`，下轮删 `3` 时 `prev` 指着待删结点自己导致断链", "删除分支中保持 `prev` 不动"]
+          - ["循环表 `p != NULL`", "合法串（含空表）永远遇不到 `NULL` 陷入死循环，且绕回时误读头结点；全左括号压满栈后在第 10 行返 `false`；遇 `)(` 仍提前返 `false`", "循环条件改为 `p != L`"]
+          - ["右括号不验类型", "交叉括号 `([)]`：左右计数相等且栈非空，被误判返回 `true`", "出栈前必须检查 `matchPair(st[top], c)`"]

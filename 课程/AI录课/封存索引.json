@@ -1,0 +1,238 @@
+{
+  "date": "2026-11-30",
+  "scope": "现行维护稿和末轮成片候选的封存指纹；视频的原始制作输入以本地运行快照为准。路径相对于仓库根目录。",
+  "units": [
+    {
+      "unit": "2026真题",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/2026真题_AI成片_v4.mp4",
+      "video_sha256": "88f4fd03563c858d476809fe1d64fb54b855367c0df7f1c4c45ec09848e241dd",
+      "bytes": 238741171,
+      "seconds": 4309.667,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/2026真题",
+      "current_materials": [
+        {
+          "path": "课程/课件/2026真题讲解/AI视频/2026真题-讲义.md",
+          "sha256": "e10eb41c683a1e397c893e3d9e7cbde6c2eab9d413a7fb6bb32aa87c19de7bac"
+        },
+        {
+          "path": "课程/课件/2026真题讲解/AI视频/2026真题-讲义.pdf",
+          "sha256": "a7244718407e78bab980752a4dcb540e46c3b88427161bdf09c686cdd9c5a63f"
+        },
+        {
+          "path": "课程/课件/2026真题讲解/AI视频/2026真题-讲稿.md",
+          "sha256": "70681aa9d405c4657b04d6c1d7cc8d64f5faa5d6c5f91a9f38374d671f5f5bdb"
+        }
+      ]
+    },
+    {
+      "unit": "C3-A-02",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-A-02_AI成片_v8.mp4",
+      "video_sha256": "8afe9246c09b316f941d5a4e8a845aa2ba6f5c8a125179cfb49b37a8525d3bcf",
+      "bytes": 106597207,
+      "seconds": 2126.667,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-A-02",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-A-02/C3-A-02.pptx",
+          "sha256": "9c86bc3632f1d4f97bcd846a262d2fdcbfa52c6fb82ea7b4f3dfe7b0442515c4"
+        },
+        {
+          "path": "课程/课件/C3/C3-A-02/C3-A-02-讲稿.md",
+          "sha256": "8f6e3051e7adb87fe2c3b63c1d6058c4330995250f0c9796b88039740ff7ebc0"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-01",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-01_AI成片.mp4",
+      "video_sha256": "480a11827b521ba9dc93ac44ed8898403dd207f5fe53da0f026db515ebe7b7b3",
+      "bytes": 95778376,
+      "seconds": 1946.233,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-01",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-01/C3-B-01.pptx",
+          "sha256": "9e95c700594d2f624c135809d5cf2460e6cbe68691ff4c809b61277914aab977"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-01/C3-B-01-讲稿.md",
+          "sha256": "6fd8a4a5f67b32425c31fc8815982fda30479391c706fadf5cd76f8bcfd25a82"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-02",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-02_AI成片.mp4",
+      "video_sha256": "8de2d2208d67e1f6502b33a152aa41f0e0272f21386b14a297b99ddaee8dd99e",
+      "bytes": 90744369,
+      "seconds": 1868.633,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-02",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-02/C3-B-02.pptx",
+          "sha256": "9b98f268801e1b7623a1fc56d458a2448a17895893400abc62459039c3ba399e"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-02/C3-B-02-讲稿.md",
+          "sha256": "e2b7b42b652c9ecafbaa537b70d690e42a08525e96b30b0a1539b6d51cf5cb32"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-03",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-03_AI成片.mp4",
+      "video_sha256": "5e9d2e69a881118bb59c0b1096c286fe302c08d15026d650d8126c67f0692684",
+      "bytes": 85762570,
+      "seconds": 1721.367,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-03",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-03/C3-B-03.pptx",
+          "sha256": "d2903dfad05ccb746633ac16479598ea698727a857fdab5ef774b0586032082c"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-03/C3-B-03-讲稿.md",
+          "sha256": "134656b5aeb624ffbea9a55bcc3ef318bbd4a169558c339f4cf41eb64428fa2e"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-04",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-04_AI成片_v8.mp4",
+      "video_sha256": "c9f561691be33306c3ef42c00413ca9c2a5a03bacab9dbb75a0c461f5e4ec94c",
+      "bytes": 75062749,
+      "seconds": 1518.467,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-04",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-04/C3-B-04.pptx",
+          "sha256": "aa6156fe2c1d4bec034d065a084cdc93d8c24509fa29fdb53f66a09537c408af"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-04/C3-B-04-讲稿.md",
+          "sha256": "aaccf16be1084cd58ca3710e01663a67bed3841b693c0fb200c38ca8a28139fc"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-05",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-05_AI成片.mp4",
+      "video_sha256": "cd7661f6dd71cfc5197a79ae346c733d45c704d846088caa9cbd132ca2db558c",
+      "bytes": 91999420,
+      "seconds": 1830.6,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-05",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-05/C3-B-05.pptx",
+          "sha256": "713aa13e4c5c56a1c984b8b3cd3a27fac9fcb15306da1b0ee3fd8e37ec7c7539"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-05/C3-B-05-讲稿.md",
+          "sha256": "905f4d13490427d4043097274fd7e31b8d6f4fb60918350b4bb28e4af9489364"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-06",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-06_AI成片.mp4",
+      "video_sha256": "dfd59031d2056aefeba8966a627e871b5d293442887bf8641317a350933f6ed7",
+      "bytes": 77073873,
+      "seconds": 1581.333,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-06",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-06/C3-B-06.pptx",
+          "sha256": "4b5520473bcc955de8e107deaa99475694e3fb9eb732a4d5bd15fa7d4b7a6bc5"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-06/C3-B-06-讲稿.md",
+          "sha256": "9ec2d2fcff9b0a11e426c0864b60cd4eb144cfb6684ab6e80bf17bd439a8e2f6"
+        }
+      ]
+    },
+    {
+      "unit": "C3-B-07",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/C3-B-07_AI成片_v8.mp4",
+      "video_sha256": "ff3fed32d96e91cab8eee19c336158b2d9610ab4fcc857361f87816f80127213",
+      "bytes": 82521035,
+      "seconds": 1678.067,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/C3-B-07",
+      "current_materials": [
+        {
+          "path": "课程/课件/C3/C3-B-07/C3-B-07.pptx",
+          "sha256": "a97eb40766da1b3909d437ce00fe4cdc7261a483e098c791a35bd151165e3507"
+        },
+        {
+          "path": "课程/课件/C3/C3-B-07/C3-B-07-讲稿.md",
+          "sha256": "43ae44bdc5f967703dcf03dc0f68863af057fe1d40f331ee2586cdae6bd093f2"
+        }
+      ]
+    },
+    {
+      "unit": "押题卷1",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/押题卷第1套_AI成片.mp4",
+      "video_sha256": "20e2fd24b483213447cae7f1cd371343efca08d41e1389d9ed5a7be318070eec",
+      "bytes": 199194209,
+      "seconds": 3381.067,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/押题卷1",
+      "current_materials": [
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第1套-讲义.md",
+          "sha256": "ad672c2248fb867709c6ccfdbc1b436aa9eb76b8a8e8bac8b840401f74dd2bfb"
+        },
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第1套-讲义.pdf",
+          "sha256": "710daa9d737a07a16af4f8d74ce9cd4680c3b3987663985f619e54519db249af"
+        },
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第1套-讲稿.md",
+          "sha256": "daffc13d0508adb94321361e3f564831b434a881ca351e0ade2e3b5e8e884d76"
+        }
+      ]
+    },
+    {
+      "unit": "押题卷2",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/押题卷第2套_AI成片.mp4",
+      "video_sha256": "105a596340aad90935ae76ef17648bba9ff33bdaadacefbc4972f568e2ae2c61",
+      "bytes": 188936757,
+      "seconds": 2993.2,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/押题卷2",
+      "current_materials": [
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第2套-讲义.md",
+          "sha256": "e5167f6cd835d708bfc9ec988767c8d0ff9e9308460e9bc732882ba9ec917276"
+        },
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第2套-讲义.pdf",
+          "sha256": "ccbecb2cb42b52e4bfec93702fe3dbcef7075d4dc3b12aeca44240e0a99635c7"
+        },
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第2套-讲稿.md",
+          "sha256": "1dbae0381cd620b62f3ff3880db06b5226d03ddbbd696ec44eef55eb5435c3f5"
+        }
+      ]
+    },
+    {
+      "unit": "押题卷3",
+      "local_video": "课程/AI录课/本地归档/成片/现行候选/押题卷第3套_AI成片.mp4",
+      "video_sha256": "eab3e2e5feee432bdd0d696a58e72e6943d31fd3a1d7f48a949ff26a03c4b939",
+      "bytes": 191874883,
+      "seconds": 2984.333,
+      "local_snapshot": "课程/AI录课/本地归档/运行快照/押题卷3",
+      "current_materials": [
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第3套-讲义.md",
+          "sha256": "1c2a0e074baea3e135559db7ba26183d74f6e9b74cb3bf8bbb00d84cf6f992f2"
+        },
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第3套-讲义.pdf",
+          "sha256": "48728d2f1175a359cc9ea4f2a67d3a90c68a2bd7b0ad58ae2fdb022432455d3c"
+        },
+        {
+          "path": "课程/课件/2027押题讲解/AI视频/押题卷第3套-讲稿.md",
+          "sha256": "20eb5e39622ac63fc03f1608e1ba16c47072a483f81a3b9b668befd9b4e9f78a"
+        }
+      ]
+    }
+  ]
+}

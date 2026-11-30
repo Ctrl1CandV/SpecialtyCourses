@@ -1,581 +1,379 @@
 meta:
   id: C3-B-04
   title: 二叉树算法的状态与完整输出
-  stage: B解题
+  stage: 真题精讲
   instructor: 牙膏学长
-  duration: 48min
-  page_minutes: [1, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 0]
+  duration: 22min
+  page_minutes: [2, 1, 2, 2, 2, 2, 1, 2, 1, 1, 2, 2, 1, 1, 0]
 slides:
   - type: cover
-    kicker: 重邮802 数据结构代码课程
-    title: 数据结构冲刺阶段
-    subtitle: 二叉树算法的状态与完整输出
-    meta: 主讲：牙膏学长 ｜ 资料答疑：伴梦研途QQ群
+    kicker: 重邮802 数据结构冲刺课程
+    title: 二叉树算法的状态与完整输出
+    subtitle: 真题精讲第4节 · 管清递归上传与下传状态，精准落笔复杂度
+    meta: 阶段：真题精讲 ｜ 主讲：牙膏学长 ｜ 预计22分钟 ｜ 资料答疑：伴梦研途QQ群
+    roadmap:
+      - tag: "01"
+        title: "2025 真题 · 输出最长根叶路径"
+        desc: "拆成两遍遍历：先求树高 `h`，再按层写 `path[d]` 短路返回，避免反复拷贝路径退化到 `O(n²)`。"
+      - tag: "02"
+        title: "模拟卷六 · 先序中序直接写后序"
+        desc: "不建树切分三区间，用引用参数 `int &out` 接力写入，看清朴素找根最坏 `O(n²)`。"
+
   - type: content
-    kicker: 解题过程
-    title: 树题先确定递归返回什么
+    kicker: 递归建模
+    title: 做二叉树大题，动笔前先分清“上传”与“下传”
     blocks:
       - type: table
-        head:
-          - 任务
-          - 单个子树需要提供的信息
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [2.2, 2.5, 2.8, 2.5]
+        head: ["递归任务", "向上返回什么", "向下携带 / 共享什么", "本节对应函数"]
         rows:
-          - - 最长根叶路径长度
-            - 子树高度
-          - - 输出某条路径
-            - 当前路径位置、是否找到
-          - - 从遍历序列生成后序
-            - 左右子树对应区间
-          - - 复杂度核查
-            - 扫描、复制与递归栈都计入
+          - ["汇总子树指标", "子树高度 `int`", "仅当前根指针 `t`", "`treeHeight(t)`"]
+          - ["按目标提取路径", "是否找到 `bool`", "当前层 `d`、目标 `h`、`path[]`", "`deepest(t,d,h,path)`"]
+          - ["按遍历序直接输出", "`void`（无返回）", "子区间起点/长度 + 引用 `out`", "`fillPost(..., out)`"]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 设计原则
+        text: "树递归写乱，常见原因是把两个任务硬塞进同一个函数——拆清**向上汇总**与**向下带状态**，代码会清晰很多。"
+
   - type: content
-    kicker: 解题过程
-    title: 2025 算法题：输出最长根叶路径
+    kicker: 2025 真题 · 审题与分工
+    title: 最长根叶路径：审题别漏“输出完整序列”
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 题意条件与最容易漏掉的要求
         items:
-          - 二叉树使用左右孩子指针存储。
-          - 输出一条从根到叶的最长路径，打印结点值及路径长度。
-          - 课堂约定长度按结点数计；并列任选一条；空树长度为0。
-          - path 容量足够；写思想、完整代码及时间和辅助空间。
+          - "路径长度按**结点个数**计数：空树高度为 `0`，单叶结点高度为 `1`；若有多条最长路径并列，任选一条输出即可。"
+          - "**核心要求**：必须输出**完整的根到叶结点序列**及长度，只写一个求树高函数会遗漏主要目标。"
+      - type: section
+        beat: 2
+        style: amber
+        title: 把“找多深”和“记路径”拆成两遍简单遍历
+        items:
+          - "**第一遍 `treeHeight(root)`**：自底向上算出整棵树的最大高度 `h`。"
+          - "**第二遍 `deepest(root, 0, h, path)`**：带着层号 `d` 往下走，记 `path[d] = t->data`，遇到首个 `d + 1 == h` 的叶子立刻短路返回。"
+
   - type: content
-    kicker: 解题过程
-    title: 题目要求决定函数必须交出的结果
+    kicker: 2025 真题 · 图解推演
+    title: 两次遍历图解：path[d] 与当前递归层一一对应
+    blocks:
+      - type: split
+        ratios: [0.54, 0.46]
+        left:
+          - type: diagram
+            beat: 1
+            title: "例树高度 h = 4：先左探 1-2-4 失败，再右探命中 1-3-5-6"
+            nodes:
+              - {id: n1, text: "1 (d=0)", x: 48, y: 12, shape: ellipse, highlight: true}
+              - {id: n2, text: "2 (d=1)", x: 24, y: 40, shape: ellipse, highlight: amber}
+              - {id: n3, text: "3 (d=1)", x: 72, y: 40, shape: ellipse, highlight: true}
+              - {id: n4, text: "4 (d=2)", x: 16, y: 72, shape: ellipse, highlight: muted}
+              - {id: n5, text: "5 (d=2)", x: 72, y: 66, shape: ellipse, highlight: true}
+              - {id: n6, text: "6 (d=3)", x: 84, y: 92, shape: ellipse, highlight: true}
+            edges:
+              - {from: n1, to: n2}
+              - {from: n1, to: n3, highlight: green}
+              - {from: n2, to: n4}
+              - {from: n3, to: n5, highlight: green}
+              - {from: n5, to: n6, highlight: green}
+        right:
+          - type: section
+            beat: 2
+            title: 两个让代码既短又稳的技巧
+            items:
+              - "**按层复用无需清空**：第 `d` 层固定写 `path[d]`；左分支写下的 `path[1]=2, path[2]=4` 失败返回后，进右分支自然覆盖为 `3, 5, 6`。"
+              - "**`||` 短路截停**：返回 `deepest(left) || deepest(right)`，左子树一旦找到最深叶立刻一路返 `true`，不再搜右子树，绝不破坏 `path`。"
+
+  - type: content
+    kicker: 2025 真题 · 完整代码
+    title: 最长根叶路径：完整实现与三处细节
+    blocks:
+      - type: split
+        ratios: [0.60, 0.40]
+        left:
+          - type: code
+            beat: 1
+            title: "最长根叶路径 · 完整实现"
+            tag: "O(n) 时间 · O(h) 空间"
+            highlight_lines: [8, 9, 10, 15]
+            text: |
+              int treeHeight(const TreeNode *t) {
+                  if (t == NULL) return 0;
+                  int a=treeHeight(t->left), b=treeHeight(t->right);
+                  return (a>b ? a:b)+1;
+              }
+              bool deepest(const TreeNode *t, int d, int h, int path[]) {
+                  if (t == NULL) return false;
+                  path[d] = t->data;
+                  if (t->left==NULL && t->right==NULL) return d+1==h;
+                  return deepest(t->left,d+1,h,path) ||
+                         deepest(t->right,d+1,h,path);
+              }
+              int longestPath(const TreeNode *root, int path[]) {
+                  int h=treeHeight(root);
+                  if (h!=0) deepest(root,0,h,path);
+                  return h;
+              }
+              void printLongest(const TreeNode *root, int path[]) {
+                  int len=longestPath(root,path);
+                  for (int i=0;i<len;++i) printf("%d ",path[i]);
+                  printf("length=%d\n",len);
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 按执行顺序盯住三处
+            items:
+              - "**第 8 行**：进非空结点立刻写 `path[d] = t->data`。"
+              - "**第 9 行**：根结点层号从 `0` 起算，叶结点判定必须写 `d + 1 == h`。"
+              - "**第 15 行**：空树 `h == 0` 时跳过 `deepest`，最终安全打印 `length=0`。"
+
+  - type: content
+    kicker: 2025 真题 · 复杂度对比
+    title: 为什么两遍遍历是 O(n)，反复拷贝路径却会退化到 O(n²)？
+    blocks:
+      - type: split
+        ratios: [0.50, 0.50]
+        left:
+          - type: diagram
+            beat: 1
+            title: "扫帚树反例：每深入一层遇更深叶子，都要拷贝整条当前路径"
+            nodes:
+              - {id: r1, text: "r1", x: 16, y: 18, shape: ellipse, highlight: true}
+              - {id: l1, text: "叶1", x: 16, y: 58, shape: ellipse, highlight: amber}
+              - {id: r2, text: "r2", x: 42, y: 36, shape: ellipse, highlight: true}
+              - {id: l2, text: "叶2", x: 42, y: 76, shape: ellipse, highlight: amber}
+              - {id: r3, text: "r3", x: 68, y: 54, shape: ellipse, highlight: true}
+              - {id: l3, text: "叶3", x: 68, y: 92, shape: ellipse, highlight: amber}
+              - {id: r4, text: "...", x: 90, y: 70, shape: ellipse}
+            edges:
+              - {from: r1, to: l1}
+              - {from: r1, to: r2, highlight: green}
+              - {from: r2, to: l2}
+              - {from: r2, to: r3, highlight: green}
+              - {from: r3, to: l3}
+              - {from: r3, to: r4, highlight: green}
+            caption: "第 k 片叶路径长 k+1，总拷贝约 k²/2（n ≈ 2k）→ O(n²)"
+        right:
+          - type: table
+            beat: 2
+            bold_col0: true
+            font_size: 15
+            col_ratios: [2.4, 1.8, 2.8]
+            head: ["实现方案", "最坏时间", "原因"]
+            rows:
+              - ["边走边拷贝 `bestPath`", "**`O(n²)`**", "更深叶不断刷新，反复整条复制"]
+              - ["本节两遍遍历法", "**`O(n)`**", "每点访问 ≤ 2 次，零整条复制"]
+            error_rows: [1]
+            highlight_rows: [2]
+          - type: section
+            beat: 2
+            title: 空间与复杂度结论
+            font_size: 16
+            items:
+              - "两遍遍历加一次输出，总时间 **`O(n)`**；递归栈与 `path[]` 各占 `O(h)`，总辅助空间 **`O(h)`**（单支树最坏 `O(n)`）。"
+
+  - type: content
+    kicker: 2025 真题 · 考场答法
+    title: 最长根叶路径：算法思想与边界核对
+    blocks:
+      - type: section
+        beat: 1
+        title: 写给阅卷老师的完整思路
+        divider: true
+        items:
+          - "1. 第一遍后序递归求整棵二叉树高度 `h`（空树为 `0`）。"
+          - "2. 若 `h > 0`，第二遍先序递归向下携带层号 `d` 记录 `path[d]`，遇首个满足 `d + 1 == h` 的叶结点短路返回。"
+          - "3. 顺序输出 `path[0..h-1]` 及长度 `h`；时间 `O(n)`，辅助空间 `O(h)`。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 边界核对清单
+        items:
+          - "空树：`h = 0` 不进 `deepest`，输出 `length=0`；单结点树：`d = 0, d + 1 == 1` 直接命中；多条最长并列按先序返回最左侧一条。"
+
+  - type: content
+    kicker: 模拟卷六 · 审题与切分
+    title: 先序 + 中序直接写后序：不建树怎么切出三区间？
+    blocks:
+      - type: section
+        beat: 1
+        title: 题意条件（由 2026 建树真题迁移）
+        items:
+          - "给定同一棵 `n` 结点二叉树的合法先序 `pre[]` 与中序 `in[]`，结点值**互不相同**（允许 `n = 0` 空树）。"
+          - "无需 `malloc` 建树，直接把后序序列依次写入输出数组 `post[0..n-1]`。"
+      - type: section
+        beat: 2
+        style: amber
+        title: 不建树的三步切分思路
+        items:
+          - "1. **定根**：先序首元素 `pre[0]` 必为当前子树根。"
+          - "2. **算左长**：在中序 `in[0..n-1]` 中找到 `pre[0]`，其下标 `left` 恰好就是左子树结点个数。"
+          - "3. **按后序写入**：先递归写左子树 → 再递归写右子树 → 最后写入当前根 `post[out++] = pre[0]`。"
+
+  - type: content
+    kicker: 模拟卷六 · 区间偏移
+    title: 递归切分三区间表：起点与长度全由 left 决定
     blocks:
       - type: table
-        head:
-          - 题目要求
-          - 实现中必须出现的内容
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [1.9, 2.9, 2.9, 2.3]
+        head: ["子区间", "先序起点", "中序起点", "区间长度"]
         rows:
-          - - 路径长度
-            - 以结点数定义树高，空树为0
-          - - 路径本身
-            - 记录从根到当前结点的数组前缀
-          - - 并列任选
-            - 找到第一条达到目标高度的根叶路径即可
-          - - 完整输出
-            - 调用路径函数后，输出序列及长度
+          - ["当前整树", "`pre`（根在 `pre[0]`）", "`in`（根在 `in[left]`）", "`n`"]
+          - ["左子树", "`pre + 1`（跳过根）", "`in`（根左侧全部）", "`left`"]
+          - ["右子树", "`pre + left + 1`（跳过根和左）", "`in + left + 1`（跳过左和根）", "`n - left - 1`"]
+        highlight_rows: [2, 3]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 偏移校验
+        text: "核对长度守恒：左长 `left` + 根 `1` + 右长 `n - left - 1` 恰好等于 `n`；任一侧为空时长度自动为 `0`。"
+
   - type: content
-    kicker: 解题过程
-    title: 把最长路径先定位到最深叶
+    kicker: 模拟卷六 · 示例追踪
+    title: 示例追踪：pre=[1,2,4,3,5], in=[4,2,1,3,5] → post
     blocks:
       - type: diagram
+        beat: 1
+        title: "整树根为 1（left = 2）：左子树写完 [4, 2]，右子树接力写 [5, 3]，根 1 最后落位"
+        h: 2.25
         nodes:
-          - id: A
-            text: A
-            x: 50
-            'y': 8
-            shape: ellipse
-            highlight: true
-          - id: B
-            text: B
-            x: 26
-            'y': 34
-            shape: ellipse
-          - id: C
-            text: C
-            x: 74
-            'y': 34
-            shape: ellipse
-          - id: D
-            text: D
-            x: 12
-            'y': 60
-            shape: ellipse
-          - id: E
-            text: E
-            x: 40
-            'y': 60
-            shape: ellipse
-          - id: F
-            text: F
-            x: 74
-            'y': 60
-            shape: ellipse
-          - id: G
-            text: G
-            x: 40
-            'y': 88
-            shape: ellipse
-          - id: H
-            text: H
-            x: 88
-            'y': 88
-            shape: ellipse
+          - {id: p0, text: "out=0: 4", x: 10, y: 50, shape: round, highlight: true}
+          - {id: p1, text: "out=1: 2", x: 30, y: 50, shape: round, highlight: true}
+          - {id: p2, text: "out=2: 5", x: 50, y: 50, shape: round, highlight: amber}
+          - {id: p3, text: "out=3: 3", x: 70, y: 50, shape: round, highlight: amber}
+          - {id: p4, text: "out=4: 1(根)", x: 90, y: 50, shape: round, highlight: red}
         edges:
-          - from: A
-            to: B
-            directed: true
-          - from: A
-            to: C
-            directed: true
-          - from: B
-            to: D
-            directed: true
-          - from: B
-            to: E
-            directed: true
-          - from: C
-            to: F
-            directed: true
-          - from: E
-            to: G
-            directed: true
-          - from: F
-            to: H
-            directed: true
-        labels: []
-        caption: 两条最长路径均含4个结点，按先左后右搜索可先找到A、B、E、G。
-      - type: bullets
-        items:
-          - D虽先被访问，但它所在根叶路径只有3个结点。
-  - type: content
-    kicker: 解题过程
-    title: 高度从孩子返回到父结点
-    blocks:
-      - type: diagram
-        nodes:
-          - id: A
-            text: A:4
-            x: 50
-            'y': 8
-            shape: ellipse
-            highlight: true
-          - id: B
-            text: B:3
-            x: 26
-            'y': 34
-            shape: ellipse
-          - id: C
-            text: C:3
-            x: 74
-            'y': 34
-            shape: ellipse
-          - id: D
-            text: D:1
-            x: 12
-            'y': 60
-            shape: ellipse
-          - id: E
-            text: E:2
-            x: 40
-            'y': 60
-            shape: ellipse
-          - id: F
-            text: F:2
-            x: 74
-            'y': 60
-            shape: ellipse
-          - id: G
-            text: G:1
-            x: 40
-            'y': 88
-            shape: ellipse
-          - id: H
-            text: H:1
-            x: 88
-            'y': 88
-            shape: ellipse
-        edges:
-          - from: A
-            to: B
-            directed: true
-          - from: A
-            to: C
-            directed: true
-          - from: B
-            to: D
-            directed: true
-          - from: B
-            to: E
-            directed: true
-          - from: C
-            to: F
-            directed: true
-          - from: E
-            to: G
-            directed: true
-          - from: F
-            to: H
-            directed: true
-        labels: []
-        caption: 结点后的数是子树高度。空孩子返回0，父结点取两个孩子高度的较大者加1。
-      - type: bullets
-        items:
-          - G返回1，E返回2，B比较D的1与E的2后返回3。
-          - A比较左右子树的3与3，得到目标高度4。
-  - type: content
-    kicker: 解题过程
-    title: 两次遍历分别完成一个任务
-    blocks:
-      - type: bullets
-        items:
-          - 第1次：递归求树高 h。
-          - 第2次：从根搜索，进入深度 d 时写 path[d]。
-          - 找到满足 d+1=h 的叶结点就返回成功，保留当前数组前 h 项。
-          - 搜索失败的支路可被后续支路覆盖，无须每次复制整条路径。
-  - type: content
-    kicker: 解题过程
-    title: 路径数组与当前递归层一一对应
-    blocks:
-      - type: diagram
-        nodes:
-          - id: A
-            text: A
-            x: 12
-            'y': 40
-            shape: rect
-            highlight: true
-          - id: B
-            text: B
-            x: 37
-            'y': 40
-            shape: rect
-            highlight: true
-          - id: E
-            text: E
-            x: 62
-            'y': 40
-            shape: rect
-            highlight: true
-          - id: G
-            text: G
-            x: 87
-            'y': 40
-            shape: rect
-            highlight: true
-        edges:
-          - from: A
-            to: B
-            directed: true
-          - from: B
-            to: E
-            directed: true
-          - from: E
-            to: G
-            directed: true
+          - {from: p0, to: p1, highlight: green}
+          - {from: p1, to: p2}
+          - {from: p2, to: p3, highlight: green}
+          - {from: p3, to: p4}
         labels:
-          - text: path[0]
-            x: 12
-            'y': 76
-          - text: path[1]
-            x: 37
-            'y': 76
-          - text: path[2]
-            x: 62
-            'y': 76
-          - text: path[3]
-            x: 87
-            'y': 76
-        caption: 成功时path的有效前缀为A、B、E、G。
-      - type: bullets
+          - {text: "左子树先写完 [4, 2]", x: 20, y: 12, style: green}
+          - {text: "右子树接力写 [5, 3]", x: 60, y: 12, style: amber}
+          - {text: "整树根 1 压轴", x: 90, y: 88, style: red}
+      - type: section
+        beat: 2
+        title: 跟着写入下标 `out` 走一遍
         items:
-          - 先访问D时path[2]=D，转入E后同一位置改为E。
-          - d=3对应第4个结点，叶G满足d+1==h。
+          - "左子树 `pre=[2,4], in=[4,2]`：先写左叶 `4` 到 `out = 0`，再写子树根 `2` 到 `out = 1`，离开左子树时 `out` 推进到 `2`。"
+          - "右子树 `pre=[3,5], in=[3,5]`：左空跳过，右叶 `5` 写入 `out = 2`，子树根 `3` 写入 `out = 3`，最后整树根 `1` 写入 `out = 4`。"
+
   - type: content
-    kicker: 答案代码
-    title: 最长根叶路径的实现（1/3）
+    kicker: 模拟卷六 · 完整代码
+    title: fillPost 与 toPost：完整实现与引用参数 int &out
     blocks:
-      - type: code
-        text: |-
-          int treeHeight(const TreeNode *t) {
-              if (t == NULL) return 0;
-              int a=treeHeight(t->left), b=treeHeight(t->right);
-              return (a>b ? a:b)+1;
-          }
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "fillPost & toPost · 完整参考代码"
+            tag: "最坏 O(n²) · 栈 O(h)"
+            highlight_lines: [2, 3, 5, 8]
+            text: |
+              void fillPost(const int pre[], const int in[], int n,
+                            int post[], int &out) {
+                  if (n==0) return;
+                  int left=0;
+                  while (in[left]!=pre[0]) ++left;
+                  fillPost(pre+1,in,left,post,out);
+                  fillPost(pre+left+1,in+left+1,n-left-1,post,out);
+                  post[out++]=pre[0];
+              }
+              void toPost(const int pre[], const int in[],
+                          int n, int post[]) {
+                  int out=0;
+                  fillPost(pre,in,n,post,out);
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 盯住两处关键设计
+            items:
+              - "**`int &out` 传引用**：左子树写完必须把推进后的 `out` 交接给右子树和根；若按值传递 `int out`，每层 `out` 都是 `0`，五次写入全落在 `post[0]`，最终 `post[0] = 1`。"
+              - "**空子树自动接住**：无论 `left == 0` 还是 `n - left - 1 == 0`，下层进入立刻被 `n == 0` 拦住返回。"
+
   - type: content
-    kicker: 答案代码
-    title: 最长根叶路径的实现（2/3）
+    kicker: 模拟卷六 · 复杂度分析
+    title: 朴素扫描定位根：为什么最坏时间是 O(n²)？
     blocks:
-      - type: code
-        text: |-
-          bool deepest(const TreeNode *t, int d, int h, int path[]) {
-              if (t == NULL) return false;
-              path[d] = t->data;
-              if (t->left==NULL && t->right==NULL) return d+1==h;
-              return deepest(t->left,d+1,h,path) ||
-                     deepest(t->right,d+1,h,path);
-          }
+      - type: split
+        ratios: [0.52, 0.48]
+        left:
+          - type: table
+            beat: 1
+            bold_col0: true
+            font_size: 15.5
+            col_ratios: [2.4, 2.8, 1.8]
+            head: ["树形态", "每层线性扫描总次数", "时间复杂度"]
+            rows:
+              - ["平衡二叉树", "每层合计扫 `O(n)`，共 `O(log n)` 层", "`O(n log n)`"]
+              - ["左斜树（最坏）", "`n + (n-1) + ... + 1 = n(n+1)/2`", "**`O(n²)`**"]
+            error_rows: [2]
+        right:
+          - type: section
+            beat: 2
+            title: 复杂度落笔与加分优化
+            items:
+              - "**时间**：每层 `while` 线性定位根，最坏**左斜树**达 **`O(n²)`**（右斜树每层首格命中为 `O(n)`）。"
+              - "**空间**：递归调用栈深 **`O(h)`**，最坏 `O(n)`（`post[]` 为输出数组）。"
+              - "**加分句**：若预先用哈希表或位置数组记录中序下标使找根降为 `O(1)`，时间可优至 `O(n)`，额外空间 `O(n)`。"
+
   - type: content
-    kicker: 答案代码
-    title: 最长根叶路径的实现（3/3）
-    blocks:
-      - type: code
-        text: |-
-          int longestPath(const TreeNode *root, int path[]) {
-              int h=treeHeight(root);
-              if (h!=0) deepest(root,0,h,path);
-              return h;
-          }
-          void printLongest(const TreeNode *root, int path[]) {
-              int len=longestPath(root,path);
-              for (int i=0;i<len;++i) printf("%d ",path[i]);
-              printf("length=%d\n",len);
-          }
-  - type: content
-    kicker: 解题过程
-    title: 最长路径的答案思想段怎样组织
-    blocks:
-      - type: bullets
-        items:
-          - 先递归计算树高h，空树高度为0。
-          - 再从根开始深度优先搜索，将深度d的结点写入path[d]。
-          - 遇到满足d+1=h的叶结点时成功返回，保留这条根叶路径。
-          - 最后输出path的前h项及长度h。
-  - type: content
-    kicker: 解题过程
-    title: 复制路径会改变时间分析
-    blocks:
-      - type: bullets
-        items:
-          - 本实现：求高 O(n)，再找最深叶至多 O(n)，打印 O(h)。
-          - 总时间 O(n)，辅助递归栈 O(h)。
-          - path 是输出数组，容量 O(h) 即可；若一并计存储，总量仍 O(h)。
-          - 每遇新最优就复制整条路径的另一写法，必须额外统计复制量。
-  - type: content
-    kicker: 解题过程
-    title: 反复复制更长路径可能累计到平方
-    blocks:
-      - type: diagram
-        nodes:
-          - id: A
-            text: A
-            x: 15
-            'y': 8
-            shape: ellipse
-          - id: X
-            text: X
-            x: 5
-            'y': 35
-            shape: ellipse
-          - id: B
-            text: B
-            x: 40
-            'y': 35
-            shape: ellipse
-          - id: 'Y'
-            text: 'Y'
-            x: 30
-            'y': 62
-            shape: ellipse
-          - id: C
-            text: C
-            x: 65
-            'y': 62
-            shape: ellipse
-          - id: Z
-            text: Z
-            x: 55
-            'y': 89
-            shape: ellipse
-          - id: D
-            text: D
-            x: 90
-            'y': 89
-            shape: ellipse
-        edges:
-          - from: A
-            to: X
-            directed: true
-          - from: A
-            to: B
-            directed: true
-          - from: B
-            to: 'Y'
-            directed: true
-          - from: B
-            to: C
-            directed: true
-          - from: C
-            to: Z
-            directed: true
-          - from: C
-            to: D
-            directed: true
-        labels: []
-        caption: 按先左后右访问，首次发现更长路径时依次复制2、3、4个结点。
-      - type: bullets
-        items:
-          - 延长同样结构，复制总量为2+3+…+h。
-          - 结点数量与h同阶，累计复制可达到O(n²)。
-  - type: content
-    kicker: 解题过程
-    title: 模拟卷六：直接写出后序序列
-    blocks:
-      - type: bullets
-        items:
-          - 给定合法先序 pre 和中序 in，n 个标识互不相同。
-          - 输出同一棵树的后序到 post，不创建树结点。
-          - 数组下标0起；n=0时不写入任何元素。
-          - 题目要求序列结果，不能把“建好树”当作完成任务。
-  - type: content
-    kicker: 解题过程
-    title: 一个完整区间怎样划分
+    kicker: 全课复盘
+    title: 两道二叉树算法题核心对比速查
     blocks:
       - type: table
-        head:
-          - 序列
-          - 当前内容
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [2.0, 3.6, 2.4, 2.0]
+        head: ["大题", "核心做法与状态传递", "易错点", "时间 / 空间"]
         rows:
-          - - pre
-            - A B D E C F
-          - - in
-            - D B E A C F
-          - - 根
-            - A，中序左段长3
-          - - 左子树
-            - pre=B D E；in=D B E
-          - - 右子树
-            - pre=C F；in=C F
-          - - 后序
-            - D E B F C A
+          - ["最长根叶路径", "先 `treeHeight` 算 `h`，再 `deepest` 按层写 `path[d]` 短路返回", "只返树高；边走边拷贝 `bestPath` 退化到 `O(n²)`", "`O(n)` / `O(h)`"]
+          - ["先中序写后序", "先序首元定根，中序定位得 `left`，递归左右后写根", "`out` 按值传被覆盖；误写时间 `O(n)`", "最坏 `O(n²)` / `O(h)`"]
+      - type: banner
+        beat: 1
+        style: green
+        badge: 树题复盘
+        text: "写二叉树递归记住两条：共享写入游标必须传引用或指针；递归内藏线性扫描或整条拷贝，复杂度必查最坏斜树。"
+
   - type: content
-    kicker: 解题过程
-    title: 递归调用前写清三个区间
+    kicker: 课堂检查
+    title: 课堂检查：两处典型错误 + 手算后序序列
     blocks:
-      - type: table
-        head:
-          - 部分
-          - 先序起点
-          - 中序起点
-          - 长度
-        rows:
-          - - 当前树
-            - pre
-            - in
-            - 'n'
-          - - 左子树
-            - pre+1
-            - in
-            - left
-          - - 右子树
-            - pre+left+1
-            - in+left+1
-            - n−left−1
-  - type: content
-    kicker: 解题过程
-    title: 后序输出的位置由递归完成次序决定
-    blocks:
-      - type: diagram
-        nodes:
-          - id: A
-            text: A
-            x: 50
-            'y': 10
-            shape: ellipse
-          - id: B
-            text: B
-            x: 25
-            'y': 39
-            shape: ellipse
-          - id: C
-            text: C
-            x: 77
-            'y': 39
-            shape: ellipse
-          - id: D
-            text: D
-            x: 10
-            'y': 73
-            shape: ellipse
-          - id: E
-            text: E
-            x: 40
-            'y': 73
-            shape: ellipse
-          - id: F
-            text: F
-            x: 88
-            'y': 73
-            shape: ellipse
-        edges:
-          - from: A
-            to: B
-            directed: true
-          - from: A
-            to: C
-            directed: true
-          - from: B
-            to: D
-            directed: true
-          - from: B
-            to: E
-            directed: true
-          - from: C
-            to: F
-            directed: true
-        labels:
-          - text: 左段3项
-            x: 25
-            'y': 96
-          - text: 右段2项
-            x: 77
-            'y': 96
-        caption: 完成左子树D、E、B，再完成右子树F、C，最后写入根A。
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 请独立思考下面三个问题
         items:
-          - out由0推进到3，再推进到5，根A写入post[5]。
-  - type: content
-    kicker: 答案代码
-    title: 直接生成后序的实现（1/2）
-    blocks:
-      - type: code
-        text: |-
-          void fillPost(const int pre[], const int in[], int n,
-                        int post[], int &out) {
-              if (n==0) return;
-              int left=0;
-              while (in[left]!=pre[0]) ++left;
-              fillPost(pre+1,in,left,post,out);
-              fillPost(pre+left+1,in+left+1,n-left-1,post,out);
-              post[out++]=pre[0];
-          }
-  - type: content
-    kicker: 答案代码
-    title: 直接生成后序的实现（2/2）
-    blocks:
-      - type: code
-        text: |-
-          void toPost(const int pre[], const int in[], int n, int post[]) {
-              int out=0;
-              fillPost(pre,in,n,post,out);
-          }
-  - type: content
-    kicker: 解题过程
-    title: 扫描根位置使最坏时间达到平方
-    blocks:
-      - type: bullets
+          - "**检查 1**：最长根叶路径只写了 `treeHeight(root)` 并返回高度，遗漏了什么核心要求？"
+          - "**检查 2**：把 `fillPost` 的 `int &out` 改成值传递 `int out`，写入 `post[]` 会发生什么？"
+          - "**检查 3**：给定 `pre = [1, 2, 3]`、`in = [2, 1, 3]`，口算输出的后序序列是什么？"
+      - type: card
+        beat: 2
+        style: slate
+        title: 自测要求（答案见下一页）
         items:
-          - 在每个中序段中线性寻找根。
-          - 最坏左链：扫描 n、n−1、…、1 个元素。
-          - 最坏时间 O(n²)，递归栈 O(h)，最坏 O(n)。
-          - post 为题目给定输出数组，不计新增辅助空间。
-          - 若另建值到下标的查找结构，需说明额外空间和实现条件。
-  - type: content
-    kicker: 解题过程
-    title: 直接后序题的思想与复杂度怎样落笔
-    blocks:
-      - type: bullets
-        items:
-          - 以先序首项为根，在当前中序段找到根，得到左子树长度left。
-          - 按left划分两组遍历区间，递归写左后序、右后序，最后写根。
-          - 用共享输出下标out连续填充post，空区间直接返回。
-          - 当前代码逐段扫描根位置，最坏时间O(n²)，辅助栈O(h)。
-  - type: content
-    kicker: 解题过程
-    title: 课堂检查：两个输出错误
-    blocks:
-      - type: bullets
-        items:
-          - 最长路径代码只返回 treeHeight(root)，遗漏什么？
-          - 直接后序代码把 out 改成值传递，会发生什么？
-          - 对 pre=[1,2,3]、in=[2,1,3] 手写正确后序。
+          - "先在草稿纸上写出每题原因与结果，再翻到下一页对照参考答案。"
+
   - type: content
     kicker: 检查答案
-    title: 课堂检查参考
+    title: 课堂检查参考答案
     blocks:
-      - type: bullets
-        items:
-          - 须补输出完整根叶结点序列，树高只是其中一个结果。
-          - out 必须在子树之间共享推进；值传递会让输出位置回退。
-          - 正确后序为 [2,3,1]。
+      - type: table
+        bold_col0: true
+        font_size: 16
+        col_ratios: [2.5, 7.5]
+        head: ["检查项", "标准参考答案"]
+        rows:
+          - ["只返 `treeHeight`", "遗漏输出**完整的根到叶结点序列**，树高只是其中一个输出项，不满足题干要求。"]
+          - ["`out` 改为值传递", "每层递归收到的 `out` 都是 `0`，全部写入都落在 `post[0]`（例树最终 `post[0] = 1`，`post[1..4]` 从未被写入）。"]
+          - ["`pre=[1,2,3], in=[2,1,3]`", "根为 `1`，左子树 `[2]`，右子树 `[3]`，正确后序序列为 **`[2, 3, 1]`**。"]

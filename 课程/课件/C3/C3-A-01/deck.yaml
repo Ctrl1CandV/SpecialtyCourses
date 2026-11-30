@@ -1,7 +1,7 @@
 meta:
   id: C3-A-01
   title: 快慢指针的环入口与分点
-  stage: A冲刺补缺
+  stage: 算法补缺
   instructor: 牙膏学长
   duration: 49min
   page_minutes: [1, 2, 2, 2, 2, 2, 3, 1, 2, 3, 2, 2, 2, 2, 1, 2, 2, 2, 3, 1, 1, 2, 2, 2, 2, 1, 0, 0]
@@ -362,7 +362,7 @@ slides:
               return p;
           }
   - type: content
-    title: 环入口题的完整思想段
+    title: 环入口题的完整算法思想
     blocks:
       - type: bullets
         items:

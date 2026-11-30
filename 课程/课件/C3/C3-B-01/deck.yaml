@@ -1,518 +1,434 @@
 meta:
   id: C3-B-01
   title: 链表程序阅读与运行代价
-  stage: B解题
+  stage: 真题精讲
   instructor: 牙膏学长
-  duration: 50min
-  page_minutes: [1, 2, 2, 2, 2, 1, 3, 2, 3, 2, 2, 1, 2, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 0]
+  duration: 35min
+  page_minutes: [2, 2, 3, 2, 2, 3, 2, 3, 2, 2, 3, 2, 2, 2, 2, 1, 0]
 slides:
   - type: cover
-    kicker: 重邮802 数据结构代码课程
-    title: 数据结构冲刺阶段
-    subtitle: 链表程序阅读与运行代价
-    meta: 主讲：牙膏学长 ｜ 资料答疑：伴梦研途QQ群
+    kicker: 重邮802 数据结构冲刺课程
+    title: 链表程序阅读与运行代价
+    subtitle: 真题精讲第1节 · 从上下文线索倒推填空与复杂度
+    meta: 阶段：真题精讲 ｜ 主讲：牙膏学长 ｜ 预计35分钟 ｜ 资料答疑：伴梦研途QQ群
+    roadmap:
+      - tag: "01"
+        title: "2024 真题 · 归并成非递增链表"
+        desc: "不带头结点双链归并。先读收尾循环倒推头插四空，算清 `O(m + n)` 运行代价。"
+      - tag: "02"
+        title: "2025 真题 · 链表简单选择排序"
+        desc: "带头结点单链表排序。分清换数据域与改指针，看懂不稳定反例与 `O(n²)` 复杂度。"
+
   - type: content
-    kicker: 解题过程
-    title: 读代码时先确定四件事
+    kicker: 全局方法
+    title: 读链表代码，动笔填空前先核对四件事
     blocks:
       - type: table
-        head:
-          - 先读哪里
-          - 得到什么
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [2.0, 3.8, 4.2]
+        head: ["先核对什么", "读题时盯住哪一句", "不核对容易踩什么坑"]
         rows:
-          - - 函数与参数
-            - 输入结构、头结点约定
-          - - 循环和指针推进
-            - 每轮消耗哪些结点
-          - - 结果构造与返回
-            - 输出方向、复用还是复制
-          - - 循环后收尾
-            - 还剩哪些情况必须处理
+          - ["链表形态", "入口是否跳过 `L->next`", "把头结点哨兵当成有效数据排进去"]
+          - ["变量角色", "谁指当前结点、谁护剩余链", "断链前没存后继，直接丢掉整条尾巴"]
+          - ["修改方式", "头插/尾插，还是只换 `data`", "头插变尾插顺序颠倒，或误写 `p = min`"]
+          - ["运行代价", "每个结点实际被推进几次", "看见三段或两层循环就凭感觉乱猜"]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 审题习惯
+        text: "程序阅读题**别从第一空硬猜**——先读已经给全的收尾循环和指针更新，上下文就是答案线索。"
+
   - type: content
-    kicker: 解题过程
-    title: 2024 阅读题：归并成非递增链表
+    kicker: 2024 真题 · 审题突破口
+    title: 归并成非递增链表：先看题干已给的收尾循环
     blocks:
-      - type: bullets
-        items:
-          - 两条不带头结点的链表 La、Lb 各按值非递减排列。
-          - 复用原结点，合并为一条非递增链表，返回首结点。
-          - 主循环选出较小结点 p，再接入结果；补全四处。
-          - 读完程序后分析长度分别为 m、n 时的时间复杂度。
-  - type: content
-    kicker: 解题过程
-    title: 先读已给出的收尾循环
-    blocks:
-      - type: code
-        text: |-
-          while (La != NULL) {
-              Node *p = La;
-              La = La->next;
-              p->next = Lc;
-              Lc = p;
-          }
-          // Lb 的收尾循环具有相同结构
-          return Lc;
-  - type: content
-    title: 头插前，p与La分别保留当前结点和余链
-    blocks:
-      - type: diagram
-        nodes:
-          - id: p
-            text: 3a
-            x: 16
-            'y': 28
-            shape: rect
-            highlight: true
-          - id: a5
-            text: '5'
-            x: 55
-            'y': 28
-            shape: rect
-          - id: nilA
-            text: 'NULL'
-            x: 90
-            'y': 28
-            shape: rect
-          - id: c2
-            text: '2'
-            x: 16
-            'y': 74
-            shape: rect
-          - id: c1
-            text: '1'
-            x: 55
-            'y': 74
-            shape: rect
-          - id: nilC
-            text: 'NULL'
-            x: 90
-            'y': 74
-            shape: rect
-        edges:
-          - from: p
-            to: a5
-            directed: true
-          - from: a5
-            to: nilA
-            directed: true
-          - from: c2
-            to: c1
-            directed: true
-          - from: c1
-            to: nilC
-            directed: true
-        labels:
-          - text: p
-            x: 16
-            'y': 10
-          - text: La已前进
-            x: 55
-            'y': 10
-          - text: Lc
-            x: 16
-            'y': 94
-        caption: 当前取A中的3a，原结果链是2→1。
-      - type: bullets
-        items:
-          - 先保存p，再将La推进到5。
-          - p->next尚未改写，余链已由La保存。
-  - type: content
-    title: 头插后，3a成为新的结果首结点
-    blocks:
-      - type: diagram
-        nodes:
-          - id: c3
-            text: 3a
-            x: 12
-            'y': 30
-            shape: rect
-            highlight: true
-          - id: c2
-            text: '2'
-            x: 38
-            'y': 30
-            shape: rect
-          - id: c1
-            text: '1'
-            x: 64
-            'y': 30
-            shape: rect
-          - id: nilC
-            text: 'NULL'
-            x: 90
-            'y': 30
-            shape: rect
-          - id: a5
-            text: '5'
-            x: 38
-            'y': 76
-            shape: rect
-          - id: nilA
-            text: 'NULL'
-            x: 70
-            'y': 76
-            shape: rect
-        edges:
-          - from: c3
-            to: c2
-            directed: true
-          - from: c2
-            to: c1
-            directed: true
-          - from: c1
-            to: nilC
-            directed: true
-          - from: a5
-            to: nilA
-            directed: true
-        labels:
-          - text: Lc、p
-            x: 12
-            'y': 10
-          - text: La
-            x: 38
-            'y': 96
-        caption: 执行p->next=Lc，再执行Lc=p。
-      - type: bullets
-        items:
-          - 新取出的3不小于已取出的2和1，头插后仍非递增。
-          - 只重连现有结点，没有复制数据结点。
-  - type: content
-    kicker: 解题过程
-    title: 主循环的四处填空
-    blocks:
-      - type: code
-        text: |-
-          while (①) {
-              Node *p;
-              if (②) { p = La; La = La->next; }
-              else { p = Lb; Lb = Lb->next; }
-              ③;
-              ④;
-          }
-  - type: content
-    title: 四个空分别受哪条已知条件约束
-    blocks:
-      - type: table
-        head:
-          - 空
-          - 必须满足的状态
-          - 依据
-        rows:
-          - - ①
-            - La和Lb都能取data
-            - 比较分支访问两表当前结点
-          - - ②
-            - 取较小的当前结点
-            - 头插使取出顺序反转
-          - - ③
-            - p先连到原Lc
-            - 旧结果链不能丢失
-          - - ④
-            - Lc再改为p
-            - p成为新首结点
-      - type: note
-        text: 相等时取任一侧均可，只改变同值结点的身份次序。
-  - type: content
-    kicker: 解题过程
-    title: 用重复值区分结点和关键字
-    blocks:
-      - type: table
-        head:
-          - 轮次
-          - 取出的结点
-          - 结果链 Lc
-        rows:
-          - - '1'
-            - A 的 1
-            - '1'
-          - - '2'
-            - B 的 2
-            - 2 → 1
-          - - '3'
-            - A 的 3a
-            - 3a → 2 → 1
-          - - '4'
-            - B 的 3b
-            - 3b → 3a → 2 → 1
-          - - 第5轮与收尾
-            - 主循环取 A 的 5；收尾取 B 的 7
-            - 7 → 5 → 3b → 3a → 2 → 1
-  - type: content
-    kicker: 答案代码
-    title: 归并逆序的答案（1/2）
-    blocks:
-      - type: code
-        text: |-
-          Node *mergeAndReverse(Node *La, Node *Lb) {
-              Node *Lc = NULL;
-              while (La != NULL && Lb != NULL) {
-                  Node *p;
-                  if (La->data <= Lb->data) {
-                      p = La; La = La->next;
-                  } else { p = Lb; Lb = Lb->next; }
-                  p->next = Lc; Lc = p;
+      - type: split
+        ratios: [0.50, 0.50]
+        left:
+          - type: code
+            beat: 1
+            title: "题干已给全的收尾代码（最大线索）"
+            tag: "无头结点 · 原地复用"
+            highlight_lines: [2, 3, 4, 5]
+            text: |
+              while (La != NULL) {
+                  Node *p = La;
+                  La = La->next;
+                  p->next = Lc;
+                  Lc = p;
               }
-  - type: content
-    kicker: 答案代码
-    title: 归并逆序的答案（2/2）
-    blocks:
-      - type: code
-        text: |-
-          while (La != NULL) {
-                  Node *p = La; La = La->next;
-                  p->next = Lc; Lc = p;
-              }
-              while (Lb != NULL) {
-                  Node *p = Lb; Lb = Lb->next;
-                  p->next = Lc; Lc = p;
-              }
+              // Lb 的收尾循环具有相同结构
               return Lc;
-          }
+        right:
+          - type: section
+            beat: 2
+            title: 从收尾代码直接读出两件事
+            items:
+              - "**链表条件**：`La`、`Lb` 均为**不带头结点**的递增单链表，长 `m`、`n`，原地复用结点合并为非递增链表 `Lc`。"
+              - "**摘头保余链**：第 2–3 行先令 `p = La` 摘出当前头，立刻 `La = La->next` 护住剩余链。"
+              - "**头插自然逆序**：第 4–5 行把 `p` **头插到 `Lc`**，原链越小越先插，最终沉到底部形成非递增。"
+
   - type: content
-    title: 三个循环共同消耗m+n个结点
+    kicker: 2024 真题 · 过程推演
+    title: 用小样例走一遍：La=[1, 3a, 5] 与 Lb=[2, 3b]
     blocks:
       - type: table
-        head:
-          - 部分
-          - 消耗的结点
-          - 每结点工作
+        beat: 1
+        font_size: 16
+        col_ratios: [1.2, 3.0, 2.8, 3.0]
+        head: ["步数", "比较与摘出（较小者优先）", "剩余 La / Lb", "头插后的结果链 Lc"]
         rows:
-          - - 主循环
-            - 两表仍同时非空时取出的结点
-            - 比较一次，摘取和头插
-          - - A收尾
-            - 主循环未取出的A余段
-            - 摘取和头插
-          - - B收尾
-            - 主循环未取出的B余段
-            - 摘取和头插
-          - - 合计
-            - 每个输入结点恰好一次
-            - 固定次指针操作
-      - type: bullets
-        items:
-          - 对非空输入，总摘取次数m+n，时间O(m+n)。
+          - ["第 1 步", "`1 <= 2`，摘 `La` 的 `1`", "`[3a, 5]` / `[2, 3b]`", "`[1]`"]
+          - ["第 2 步", "`3a > 2`，摘 `Lb` 的 `2`", "`[3a, 5]` / `[3b]`", "`[2, 1]`"]
+          - ["第 3 步", "`3a <= 3b`，摘 `La` 的 `3a`", "`[5]` / `[3b]`", "`[3a, 2, 1]`"]
+          - ["第 4 步", "`5 > 3b`，摘 `Lb` 的 `3b`", "`[5]` / `空`", "`[3b, 3a, 2, 1]`"]
+          - ["第 5 步", "`Lb` 已空，收尾摘 `La` 的 `5`", "`空` / `空`", "`[5, 3b, 3a, 2, 1]`"]
+      - type: banner
+        beat: 2
+        style: amber
+        badge: 推演观察
+        text: "依次摘出 `1 → 2 → 3a → 3b → 5` 逐个头插：越小越早沉底；等值 `3a` 与 `3b` 身份反转，结果仍严格**非递增**。"
+
   - type: content
-    kicker: 解题过程
-    title: 把功能与复杂度写完整
-    blocks:
-      - type: bullets
-        items:
-          - 功能：复用两条非递减链表的全部结点，生成一条非递增链表。
-          - 时间 O(m+n)：每个输入结点只被取出一次。
-          - 辅助空间 O(1)：结果使用原结点，只有固定数量指针。
-          - 空表、单结点、重复值均可；输入不能共享结点。
-  - type: content
-    kicker: 解题过程
-    title: 2025 阅读题：链表简单选择排序
-    blocks:
-      - type: bullets
-        items:
-          - 带头结点单链表 L；按 data 升序排序。
-          - p 指向本趟待确定的位置；q 扫描余段；min 记录最小值结点。
-          - 交换两个结点的数据，不重新连接结点。
-          - 补全起点、交换条件和下一趟的位置。
-  - type: content
-    kicker: 解题过程
-    title: 先读寻找最小值的一段
-    blocks:
-      - type: code
-        text: |-
-          p = ①;
-          while (p != NULL) {
-              Node *min = p, *q = p->next;
-              while (q != NULL) {
-                  if (q->data < min->data) min = q;
-                  q = q->next;
-              }
-              // 随后交换 data，并推进 p
-          }
-  - type: content
-    title: 第二趟扫描时，p之前的前缀已经确定
+    kicker: 2024 真题 · 图解防断链
+    title: 头插过程图解：为什么必须先保余链、再接 Lc？
     blocks:
       - type: diagram
+        beat: 1
+        title: "状态对比：La = [3a, 5]，Lc = [2]，本轮取出 p = 3a 头插到 Lc"
+        h: 3.15
         nodes:
-          - id: head
-            text: L
-            x: 7
-            'y': 50
-            shape: rect
-          - id: n1
-            text: '1'
-            x: 25
-            'y': 50
-            shape: rect
-          - id: n4
-            text: '4'
-            x: 43
-            'y': 50
-            shape: rect
-            highlight: true
-          - id: n2
-            text: '2'
-            x: 61
-            'y': 50
-            shape: rect
-            highlight: true
-          - id: n3
-            text: '3'
-            x: 79
-            'y': 50
-            shape: rect
-          - id: nil
-            text: 'NULL'
-            x: 96
-            'y': 50
-            shape: rect
+          - {id: a1, text: "3a (p)", x: 12, y: 26, shape: round, highlight: amber}
+          - {id: a2, text: "5", x: 36, y: 26, shape: round}
+          - {id: c1, text: "2", x: 12, y: 74, shape: round}
+          - {id: n1, text: "3a", x: 59, y: 26, shape: round, highlight: true}
+          - {id: n2, text: "2", x: 87, y: 26, shape: round}
+          - {id: r1, text: "5", x: 73, y: 74, shape: round}
         edges:
-          - from: head
-            to: n1
-            directed: true
-          - from: n1
-            to: n4
-            directed: true
-          - from: n4
-            to: n2
-            directed: true
-          - from: n2
-            to: n3
-            directed: true
-          - from: n3
-            to: nil
-            directed: true
+          - {from: a1, to: a2, label: "原 next"}
+          - {from: n1, to: n2, highlight: green, label: "p->next = Lc"}
         labels:
-          - text: 已排好
-            x: 25
-            'y': 82
-          - text: p
-            x: 43
-            'y': 20
-          - text: min
-            x: 61
-            'y': 20
-          - text: q
-            x: 79
-            'y': 20
-        caption: 当前余段4、2、3。已比较4与2，下一次检查3。
-      - type: bullets
+          - {text: "头插前：La 先移到 5", x: 24, y: 6, style: amber}
+          - {text: "原 Lc 指向 2", x: 30, y: 74, style: slate}
+          - {text: "头插后：Lc 指向新首 3a", x: 73, y: 6, style: green}
+          - {text: "余链 La 指向 5", x: 73, y: 94, style: teal}
+      - type: banner
+        beat: 2
+        style: red
+        badge: 指针顺序
+        text: "必须先 `La = La->next`，再 `p->next = Lc`，最后 `Lc = p`。若把 `Lc = p` 写在前，下一步 `p->next = Lc` 会形成**自环**并丢失原结果链。"
+
+  - type: content
+    kicker: 2024 真题 · 四空精析
+    title: 主循环四处填空：每空都有唯一上下文约束
+    blocks:
+      - type: split
+        ratios: [0.44, 0.56]
+        left:
+          - type: code
+            beat: 1
+            title: "主循环填空片段（2024 程序阅读第3题）"
+            highlight_lines: [1, 3, 5, 6]
+            text: |
+              while (①) {
+                  Node *p;
+                  if (②) { p = La; La = La->next; }
+                  else { p = Lb; Lb = Lb->next; }
+                  ③;
+                  ④;
+              }
+        right:
+          - type: table
+            beat: 2
+            bold_col0: true
+            font_size: 15
+            col_ratios: [0.8, 2.7, 3.0]
+            head: ["空号", "标准答案", "上下文约束"]
+            rows:
+              - ["`①`", "`La != NULL && Lb != NULL`", "循环内要比较 `La->data` 和 `Lb->data`，须两链均非空"]
+              - ["`②`", "`La->data <= Lb->data`", "递增链配头插，须**先摘较小者**沉底（`<` 亦等价）"]
+              - ["`③`", "`p->next = Lc`", "照应收尾循环，先让 `p` 接上原结果表头"]
+              - ["`④`", "`Lc = p`", "更新表头 `Lc` 指向新头插的结点 `p`"]
+
+  - type: content
+    kicker: 2024 真题 · 完整代码
+    title: mergeAndReverse：完整代码与三处核对
+    blocks:
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "mergeAndReverse · 完整参考答案"
+            tag: "O(m+n) · O(1)"
+            highlight_lines: [3, 5, 8, 9]
+            text: |
+              Node *mergeAndReverse(Node *La, Node *Lb) {
+                  Node *Lc = NULL;
+                  while (La != NULL && Lb != NULL) {
+                      Node *p;
+                      if (La->data <= Lb->data) {
+                          p = La; La = La->next;
+                      } else { p = Lb; Lb = Lb->next; }
+                      p->next = Lc;
+                      Lc = p;
+                  }
+                  while (La != NULL) {
+                      Node *p = La; La = La->next;
+                      p->next = Lc; Lc = p;
+                  }
+                  while (Lb != NULL) {
+                      Node *p = Lb; Lb = Lb->next;
+                      p->next = Lc; Lc = p;
+                  }
+                  return Lc;
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 通读整段代码核对三点
+            items:
+              - "**前后一致**：主循环第 8–9 行与两个收尾循环里的头插语句完全一致。"
+              - "**等号方向**：第 5 行写 `<=` 或 `<` 都能得到非递增序列，仅影响等值先后。"
+              - "**空链边界**：任意一条为空直接进收尾循环；两条全空直接返回 `NULL`。"
+
+  - type: content
+    kicker: 2024 真题 · 功能与代价
+    title: 归并逆序：功能描述、时间与空间复杂度
+    blocks:
+      - type: section
+        beat: 1
+        title: 写给阅卷老师的完整答法
+        divider: true
         items:
-          - min指向已经扫描部分的最小值结点。
-          - q继续向后，p保持本趟要填的位置。
-  - type: content
-    kicker: 解题过程
-    title: 交换与推进分别填什么
-    blocks:
-      - type: code
-        text: |-
-          if (②) {
-              int temp = p->data;
-              p->data = min->data;
-              min->data = temp;
-          }
-          ③;
-  - type: content
-    title: p=min不能代替交换数据
-    blocks:
-      - type: table
-        head:
-          - 操作
-          - 输入余段4、2、3的变化
-        rows:
-          - - 交换p与min的data
-            - 当前位置变2，余段变2、4、3
-          - - 仅执行p=min
-            - 结点数据仍是4、2、3，只移动了游标
-          - - 再执行p=p->next
-            - 游标到3，前面的4仍未排好
-      - type: bullets
+          - "**函数功能**：将两条不带头结点的递增单链表 `La`、`Lb` 原地归并为一条非递增单链表 `Lc`。"
+          - "**时间复杂度**：三个 `while` 循环每次迭代都从 `La` 或 `Lb` 摘出一个结点，合计处理 `m + n` 个结点 → **`O(m + n)`**。"
+          - "**空间复杂度**：原地复用原链表结点，只用 `Lc`、`p` 等常数个工作指针 → **`O(1)`**。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 算复杂度时的常见误区
         items:
-          - “记录最小值结点”与“把最小值放到当前位置”是两个动作。
+          - "三个 `while` 是**顺序执行**而非嵌套，且两条收尾循环最多只进其中一条，不要错写成 `O(m * n)`。"
+          - "链表题分析时间代价，盯住“每个结点一共被处理几次”最不容易出错。"
+
   - type: content
-    kicker: 解题过程
-    title: 同键记录的次序可能改变
+    kicker: 2025 真题 · 审题与第①空
+    title: 链表简单选择排序：先读找最小值的内层循环
     blocks:
-      - type: table
-        head:
-          - 状态
-          - 数据记录序列
-          - 说明
-        rows:
-          - - 初始
-            - 2a，2b，1
-            - a、b 区分同键记录
-          - - 第1趟
-            - 1，2b，2a
-            - 1 与首位置的 2a 交换
-          - - 第2趟
-            - 1，2b，2a
-            - 比较相等不更新 min
-          - - 结论
-            - 2a 与 2b 次序颠倒
-            - 简单选择排序不稳定
-  - type: content
-    kicker: 答案代码
-    title: 选择排序的答案（1/2）
-    blocks:
-      - type: code
-        text: |-
-          void SelectionSort(SortNode *L) {
-              SortNode *p = L->next;
+      - type: split
+        ratios: [0.50, 0.50]
+        left:
+          - type: code
+            beat: 1
+            title: "2025 程序阅读第4题 · 前半段"
+            tag: "带头结点单链表"
+            highlight_lines: [1, 3, 5]
+            text: |
+              SortNode *p = ①;
               while (p != NULL) {
                   SortNode *min = p, *q = p->next;
                   while (q != NULL) {
                       if (q->data < min->data) min = q;
                       q = q->next;
                   }
-  - type: content
-    kicker: 答案代码
-    title: 选择排序的答案（2/2）
-    blocks:
-      - type: code
-        text: |-
-          if (min != p) {
-                      int temp = p->data;
-                      p->data = min->data;
-                      min->data = temp;
-                  }
-                  p = p->next;
+                  // 随后交换 data，并推进 p
               }
-          }
+        right:
+          - type: section
+            beat: 2
+            title: 先定变量角色，再填第 ① 空
+            items:
+              - "**链表形态**：输入 `L` 为**带头结点**的单链表，头结点只做哨兵，不存有效数据。"
+              - "**指针分工**：外层 `p` 固定当前待落位的坑，内层 `q` 从 `p->next` 扫到表尾，记下最小值结点地址 `min`。"
+              - "**第 ① 空必填 `L->next`**：若误填 `L`，头结点未初始化的垃圾 `data` 会参与比较并被换进链表。"
+
   - type: content
-    kicker: 解题过程
-    title: 工作量由每趟的扫描范围决定
+    kicker: 2025 真题 · 过程图解
+    title: 第 2 趟扫描图解：交换数据域，不动链表指针
     blocks:
-      - type: bullets
+      - type: diagram
+        beat: 1
+        title: "第 2 趟扫描结束瞬间：p 之前前缀已排好，在 p 及后缀中选出 min"
+        h: 2.25
+        nodes:
+          - {id: h, text: "L(头)", x: 10, y: 50, shape: round, highlight: muted}
+          - {id: n1, text: "1 (已定)", x: 30, y: 50, shape: round, highlight: true}
+          - {id: n2, text: "4 (p)", x: 52, y: 50, shape: round, highlight: amber}
+          - {id: n3, text: "5", x: 70, y: 50, shape: round}
+          - {id: n4, text: "2 (min)", x: 88, y: 50, shape: round, highlight: red}
+        edges:
+          - {from: h, to: n1}
+          - {from: n1, to: n2}
+          - {from: n2, to: n3}
+          - {from: n3, to: n4}
+        labels:
+          - {text: "交换 p->data 与 min->data（4 与 2 互换）", x: 70, y: 12, style: red}
+      - type: section
+        beat: 2
+        title: 看懂这一趟真正改了什么
         items:
-          - n 个数据结点：关键字比较总数为 (n−1)+(n−2)+…+1。
-          - 无论原序列已排序、逆序还是含重复值，比较总数不变。
-          - 时间 O(n²)，辅助空间 O(1)。
-          - 交换次数与输入有关，最多 n−1 次；比较次数与交换次数分开统计。
+          - "`p` 之前的前缀（结点 `1`）已经落定，后续不再回头碰它。"
+          - "内层循环只用 `min` 记下最小值结点地址，随后交换 **`p->data` 与 `min->data`**。"
+          - "整条链表的 `next` 指针结构保持原样，不需要维护前驱指针，也不存在断链风险。"
+
   - type: content
-    title: 选择排序题的完整解释答案
+    kicker: 2025 真题 · 第②③空
+    title: 交换与推进填空：为什么不能用 p = min 代替交换？
     blocks:
-      - type: bullets
-        items:
-          - 功能：依次选出未排序余段的最小数据，与当前结点数据交换。
-          - n个数据结点共比较n(n−1)/2次，已升序时仍需扫描各余段。
-          - 时间O(n²)，辅助空间O(1)，交换次数至多n−1。
-          - 结点连接不变。若把数据看作带身份的记录，此排序不稳定。
+      - type: split
+        ratios: [0.44, 0.56]
+        left:
+          - type: code
+            beat: 1
+            title: "交换与推进填空片段（②③）"
+            highlight_lines: [1, 6]
+            text: |
+              if (②) {
+                  int temp = p->data;
+                  p->data = min->data;
+                  min->data = temp;
+              }
+              ③;
+        right:
+          - type: section
+            beat: 2
+            title: 第 ②③ 空答案与常见误区
+            items:
+              - "**第 ② 空填 `min != p`**：若 `min == p`，说明当前结点已是后缀最小，无需白交换。"
+              - "**第 ③ 空填 `p = p->next`**：本趟排完必须把 `p` 推进到下一结点，漏写会原地死循环。"
+              - "**不要写 `p = min`**：那只是挪动了局部指针变量 `p`，链表里一个数都没换，还会直接跳过 `p` 到 `min` 中间所有结点。"
+
   - type: content
-    kicker: 解题过程
-    title: 课堂检查：哪些修改会破坏答案
+    kicker: 2025 真题 · 稳定性分析
+    title: 远距离交换数据域：为什么链表选择排序不稳定？
     blocks:
-      - type: bullets
+      - type: table
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [1.5, 2.5, 2.8, 3.2]
+        head: ["趟次", "当前状态", "选出 min 与动作", "等键 3a / 3b 相对次序"]
+        rows:
+          - ["初始", "`[3a, 3b, 1]`", "—", "`3a` 在 `3b` 前"]
+          - ["第 1 趟", "`p = 3a`，扫 `3b, 1`", "`min = 1`，换 `3a` 与 `1` → `[1, 3b, 3a]`", "**`3a` 被甩到 `3b` 后面**"]
+          - ["第 2 趟", "`p = 3b`，扫 `3a`", "`3a < 3b` 为假，`min = 3b` 不换", "维持 `[1, 3b, 3a]`"]
+          - ["第 3 趟", "`p = 3a`，后缀空", "结束", "最终 `[1, 3b, 3a]`（**不稳定**）"]
+        error_rows: [2]
+      - type: banner
+        beat: 2
+        style: amber
+        badge: 核心结论
+        text: "只要发生**跨元素交换数据域**，等键记录的相对次序就可能翻转，因此简单选择排序是**不稳定**的。"
+
+  - type: content
+    kicker: 2025 真题 · 完整代码
+    title: SelectionSort：完整代码与三空边界复核
+    blocks:
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "SelectionSort · 完整参考答案"
+            tag: "O(n²) · O(1)"
+            highlight_lines: [2, 9, 14]
+            text: |
+              void SelectionSort(SortNode *L) {
+                  SortNode *p = L->next;
+                  while (p != NULL) {
+                      SortNode *min = p, *q = p->next;
+                      while (q != NULL) {
+                          if (q->data < min->data) min = q;
+                          q = q->next;
+                      }
+                      if (min != p) {
+                          int temp = p->data;
+                          p->data = min->data;
+                          min->data = temp;
+                      }
+                      p = p->next;
+                  }
+              }
+        right:
+          - type: section
+            beat: 2
+            title: 三空答案与极端边界检查
+            items:
+              - "**三空核对**：① `L->next`，② `min != p`，③ `p = p->next`。"
+              - "**空表边界**：`L->next == NULL` 时，外层 `while` 不进入，安全返回。"
+              - "**单结点表**：`p` 非空而 `q = p->next` 为空，内层不进、`min == p` 不交换，`p` 置空后正常退出。"
+
+  - type: content
+    kicker: 2025 真题 · 功能与代价
+    title: 链表选择排序：功能描述与复杂度写全
+    blocks:
+      - type: section
+        beat: 1
+        title: 写给阅卷老师的完整答法
+        divider: true
         items:
-          - 归并题将 Lc=p 放到 p->next=Lc 之前。
-          - 选择排序把 p=L->next 改为 p=L。
-          - 选择排序删除最后的 p=p->next。
-          - 分别写出一个最小反例，不只回答“错误”。
+          - "**函数功能**：对带头结点的单链表 `L`，按 `data` 域升序执行简单选择排序。"
+          - "**时间复杂度**：第 1 至 `n` 趟内层分别比较 `n - 1, n - 2, ..., 0` 次，总计 `n(n - 1) / 2` 次 → **`O(n²)`**。"
+          - "**空间复杂度**：仅使用 `p`、`min`、`q`、`temp` 常数个变量 → **`O(1)`**；算法**不稳定**。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 常考追问：初始已经有序会变快吗？
+        items:
+          - "不会。内层 `while (q != NULL)` 每趟都必须一路扫到表尾才能确认最小值，比较次数恒为 `n(n - 1) / 2`。"
+          - "最好、最坏与平均时间复杂度均为 `O(n²)`，初始有序只是省去了交换次数。"
+
+  - type: content
+    kicker: 全课复盘
+    title: 两道链表程序阅读真题对比速查
+    blocks:
+      - type: table
+        beat: 1
+        bold_col0: true
+        font_size: 15.5
+        col_ratios: [1.9, 2.0, 3.6, 2.5]
+        head: ["真题", "链表形态", "核心线索与易错点", "时间 / 空间 / 特性"]
+        rows:
+          - ["2024 归并逆序", "不带头结点递增链", "借收尾循环倒推头插；守住 `p->next = Lc` 在 `Lc = p` 前", "`O(m + n)` / `O(1)` / 非递增"]
+          - ["2025 选择排序", "带头结点单链表", "首元 `L->next` 起步；换 `data` 别写 `p = min`；末句 `p = p->next`", "`O(n²)` / `O(1)` / 不稳定"]
+      - type: banner
+        beat: 1
+        style: green
+        badge: 阅读四步
+        text: "做链表程序阅读：先判有无头结点 → 再找上下文线索 → 盯住断链先后 → 按实际扫描总次数落笔复杂度。"
+
+  - type: content
+    kicker: 课堂检查
+    title: 课堂检查：以下三处改动分别会出什么问题？
+    blocks:
+      - type: section
+        beat: 1
+        title: 请逐题分析这三处错误修改
+        items:
+          - "**改动 1（归并题）**：把 `Lc = p;` 写到 `p->next = Lc;` 之前，会发生什么？"
+          - "**改动 2（选择排序）**：把外层起点 `p = L->next;` 改成 `p = L;`，会带来什么后果？"
+          - "**改动 3（选择排序）**：删掉外层循环末尾的 `p = p->next;`，程序还能正常停下来吗？"
+      - type: card
+        beat: 2
+        style: slate
+        title: 课后自测要求（答案见下一页）
+        items:
+          - "不要只回答“不对”，请为每一处改动构造一个**最小反例**，并写出具体破坏后果。"
+          - "先自己在草稿纸上写一遍，再翻到下一页对照核对。"
+
   - type: content
     kicker: 检查答案
-    title: 课堂检查参考
+    title: 课堂检查参考答案
     blocks:
-      - type: bullets
-        items:
-          - 归并：p->next 指回 p，原结果链丢失。
-          - 头结点参与排序：数据结点内容和哨兵数据可能互换。
-          - p 不推进：在同一个位置反复选择，非空表不能终止。
+      - type: table
+        bold_col0: true
+        font_size: 16
+        col_ratios: [2.2, 3.8, 4.0]
+        head: ["错误修改", "破坏后果", "最小反例"]
+        rows:
+          - ["归并：`Lc = p` 在前", "`p->next = Lc` 退化为 `p->next = p`，自环且原 `Lc` 整条丢失", "`La = [1], Lb = [2]`：插完 `2` 后 `2->next` 指回 `2`，`1` 丢失"]
+          - ["选择排序：`p = L`", "头结点哨兵参与比较，可能与有效数据结点交换 `data`", "头结点垃圾值 `99`，数据 `[1]`：首趟交换后数据变成 `99`"]
+          - ["选择排序：删 `p = p->next`", "`p` 永不推进，对任何非空链表陷入死循环", "单结点链表 `[1]`：`p` 始终非空，无法退出"]

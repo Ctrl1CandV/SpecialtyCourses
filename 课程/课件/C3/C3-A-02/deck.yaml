@@ -1,526 +1,490 @@
 meta:
   id: C3-A-02
   title: 数组算法的辅助信息与指针选法
-  stage: A冲刺补缺
+  stage: 算法补缺
   instructor: 牙膏学长
-  duration: 51min
-  page_minutes: [1, 2, 2, 3, 3, 1, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 1, 0, 0]
+  duration: 40min
+  page_minutes: [3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 0]
 slides:
   - type: cover
-    kicker: 重邮802 数据结构代码课程
+    kicker: 重邮802 数据结构冲刺课程
     title: 数组算法的辅助信息与指针选法
-    subtitle: 冲刺补缺第2节
-    meta: 阶段：冲刺补缺 ｜ 主讲：牙膏学长 ｜ 预计51分钟 ｜ 资料答疑：伴梦研途QQ群
+    subtitle: 冲刺补缺第2节 · 数组扫描的三类常用思路
+    meta: 阶段：冲刺补缺 ｜ 主讲：牙膏学长 ｜ 预计40分钟 ｜ 资料答疑：伴梦研途QQ群
+    roadmap:
+      - tag: "01"
+        title: 标记数组
+        desc: "例题：最小缺失正整数。把答案值域缩到 `1..n`，先判范围再当下标。"
+      - tag: "02"
+        title: 读写指针
+        desc: "例题：原地区间删除与去重。理解 `write <= read`，一趟完成保序压缩。"
+      - tag: "03"
+        title: 两端指针
+        desc: "例题：有序两数之和。写清排除端点的推理依据，警惕无序与溢出。"
+
   - type: content
-    kicker: 算法补缺
-    title: 同是扫描数组，保留的信息不同
+    kicker: 全局选型
+    title: 同是扫描数组，先看手里要保存什么信息
     blocks:
       - type: table
-        head:
-          - 问题
-          - 必须保存的信息
-          - 方法
+        beat: 1
+        bold_col0: true
+        font_size: 16.5
+        col_ratios: [2.4, 2.5, 1.8, 3.3]
+        head: ["题目要解决的问题", "扫描时保存的信息", "选用方法", "关键前提 / 边界"]
         rows:
-          - - 哪些值出现过
-            - 出现与否
-            - 标记数组
-          - - 哪些元素要留下
-            - 保留前缀的长度
-            - 读写指针
-          - - 升序数组中找一对数
-            - 尚未排除的左右边界
-            - 两端指针
+          - ["判断哪些值出现过", "各值是否出现（布尔标记）", "**标记数组**", "值域有界 `0..M`，先筛范围再下标"]
+          - ["原地删/留并保持原序", "已保留前缀长度 `write`", "**读写指针**", "保证 `write <= read`，不覆盖未读"]
+          - ["有序数组中找一对数", "尚未排除的左右边界", "**两端指针**", "必须非递减有序，靠单调性缩界"]
+      - type: banner
+        beat: 2
+        style: green
+        badge: 读题三问
+        text: "先看**值域有没有界** → 再看**数组有没有序** → 最后看**要不要保原序**，三步定思路。"
+
   - type: content
-    kicker: 算法补缺
-    title: 标记数组先由取值范围确定大小
+    kicker: 方法一 · 标记数组
+    title: 标记数组原理：值域有界时的空间换时间
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 核心做法与代价计算
+        divider: true
         items:
-          - 若合法值为0…M，可令seen[x]表示x是否出现。
-          - 初始化M+1个标记，扫描n个元素：O(n+M)时间。
-          - 辅助空间O(M)；值域很大时不宜直接开表。
-          - 先判值域，再访问下标；n是元素个数，M是值域上界。
+          - "当合法取值落在 `0..M` 之间时，开布尔数组 `seen[0..M]` 记录 `x` 是否出现。"
+          - "下标 `x` 表示**数值本身**，不再表示元素在原数组里的位置。"
+          - "初始化 `M + 1` 个格子耗时 `O(M)`，扫描 `n` 个元素耗时 `O(n)` → 总时间 **`O(n + M)`**，空间 **`O(M)`**。"
+      - type: banner
+        beat: 2
+        style: amber
+        badge: 使用前提
+        text: "值域很大时不宜直接开表；用 `a[i]` 访问 `seen` 之前，**必须先判断范围**防越界。"
+
   - type: content
-    kicker: 算法补缺
-    title: 求最小缺失正整数，先缩小答案范围
+    kicker: 方法一 · 例题审题
+    title: 最小缺失正整数：为什么答案一定落在 1..n+1？
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 题目条件与常见卡壳点
         items:
-          - 输入a[0…n−1]，可含负数、0、重复值和大于n的数。
-          - 若1…n全出现，答案是n+1；否则答案在1…n中。
-          - 只标记1…n；其他值直接跳过。
-          - 示例：[3,−1,1,3,7,2]，最小缺失正整数是多少？
+          - "给定整数数组 `a[0..n-1]`，可含负数、`0`、重复值以及大于 `n` 的数。"
+          - "要求找出未在数组中出现过的**最小正整数**。"
+          - "痛点：题目没给值域上限（如可能出现 `100` 万），无法直接按最大值开数组。"
+      - type: section
+        beat: 2
+        style: green
+        title: 缩小值域的关键推理（鸽巢原理）
+        items:
+          - "数组一共只有 `n` 个位置：若 `1..n` 全部出现，答案必为 **`n + 1`**；否则答案一定落在 **`1..n`** 内。"
+          - "因此负数、`0` 和大于 `n` 的数都不影响答案，直接跳过，只需开容量 `n + 1` 的 `seen` 标记 `1..n`。"
+          - "示例：`a = [3, -1, 1, 3, 7, 2]`（`n = 6`），先心算一下答案是几？"
+
   - type: content
-    kicker: 过程推演
-    title: 把输入逐个映射到标记表
+    kicker: 方法一 · 过程推演
+    title: 逐个扫描 [3, -1, 1, 3, 7, 2]，填入标记表 seen[1..6]
     blocks:
       - type: table
-        head:
-          - 读入值
-          - 处理
-          - 已出现的1…6
+        beat: 1
+        font_size: 16
+        col_ratios: [1.4, 3.6, 2.5]
+        head: ["读入值", "处理动作（只关心 1..6）", "当前已标记集合"]
         rows:
-          - - '3'
-            - 标记3
-            - '{3}'
-          - - −1
-            - 跳过
-            - '{3}'
-          - - '1'
-            - 标记1
-            - '{1,3}'
-          - - '3'
-            - 重复标记
-            - '{1,3}'
-          - - '7'
-            - 超过n，跳过
-            - '{1,3}'
-          - - '2'
-            - 标记2
-            - '{1,2,3}'
+          - ["`3`", "落在 `1..6` 内，令 `seen[3] = true`", "`{3}`"]
+          - ["`-1`", "小于 `1`，直接跳过，不访问标记表", "`{3}`"]
+          - ["`1`", "落在 `1..6` 内，令 `seen[1] = true`", "`{1, 3}`"]
+          - ["`3`", "重复出现，再次置真，无影响", "`{1, 3}`"]
+          - ["`7`", "大于 `n = 6`，超出范围，直接跳过", "`{1, 3}`"]
+          - ["`2`", "落在 `1..6` 内，令 `seen[2] = true`", "`{1, 2, 3}`"]
+        error_rows: [2, 5]
+      - type: banner
+        beat: 1
+        style: slate
+        badge: 推演小结
+        text: "越界值 `-1` 与 `7` 在进入标记表前就被拦掉；重复的 `3` 不需要特殊去重。"
+
   - type: content
-    title: 标记表保存出现情况，不保存原数组位置
+    kicker: 方法一 · 状态图解
+    title: 标记表下标代表“数值”，与原数组位置无关
     blocks:
       - type: diagram
+        beat: 1
+        title: "扫描 [3, -1, 1, 3, 7, 2] 结束后的标记表 seen[1..6]"
+        h: 2.30
         nodes:
-          - id: s1
-            text: 1:有
-            x: 10
-            'y': 50
-            shape: rect
-          - id: s2
-            text: 2:有
-            x: 26
-            'y': 50
-            shape: rect
-          - id: s3
-            text: 3:有
-            x: 42
-            'y': 50
-            shape: rect
-          - id: s4
-            text: 4:无
-            x: 58
-            'y': 50
-            shape: rect
-            highlight: true
-          - id: s5
-            text: 5:无
-            x: 74
-            'y': 50
-            shape: rect
-          - id: s6
-            text: 6:无
-            x: 90
-            'y': 50
-            shape: rect
-        edges: []
+          - {id: s1, text: "1:有", x: 10, y: 46, shape: rect}
+          - {id: s2, text: "2:有", x: 26, y: 46, shape: rect}
+          - {id: s3, text: "3:有", x: 42, y: 46, shape: rect}
+          - {id: s4, text: "4:无", x: 58, y: 46, shape: rect, highlight: true}
+          - {id: s5, text: "5:无", x: 74, y: 46, shape: rect}
+          - {id: s6, text: "6:无", x: 90, y: 46, shape: rect}
         labels:
-          - text: 候选值1至6
-            x: 50
-            'y': 18
-          - text: 首次未出现：4
-            x: 58
-            'y': 82
-        caption: 输入为[3,−1,1,3,7,2]，n=6。
-      - type: bullets
+          - {text: "从 1 起首个未出现：返回 4", x: 58, y: 86, style: green}
+      - type: section
+        beat: 2
+        title: 两个容易混淆的细节
         items:
-          - 下标3表示数值3出现过，与原数组第3格无关。
-          - 重复的3只需一个标记，−1和7不访问标记表。
+          - "`seen[3]` 表示**数值 3 出现过**，与原数组下标为 `3` 的格子毫无关系。"
+          - "若输入为 `[1, 2, 3]` 全满，扫完 `1..3` 均为真，循环退出时返回 `n + 1 = 4`。"
+
   - type: content
-    kicker: 算法补缺
-    title: 最小缺失值代码：建立并填写标记
+    kicker: 方法一 · 代码实现
+    title: MissingPositive：完整代码与三处关键细节
     blocks:
-      - type: code
-        text: |
-          int MissingPositive(const int a[], int n){
-              bool *seen=(bool*)malloc((n+1)*sizeof(bool));
-              if(seen==NULL) return -1;
-              for(int x=0; x<=n; ++x) seen[x]=false;
-              for(int i=0; i<n; ++i)
-                  if(a[i]>=1 && a[i]<=n) seen[a[i]]=true;
-      - type: bullets
-        items:
-          - 前提：n≥0，数组至少含n个元素；接下一页完成返回。
-  - type: content
-    kicker: 算法补缺
-    title: 最小缺失值代码：找到答案并释放
-    blocks:
-      - type: code
-        text: |2
-              int answer=1;
-              while(answer<=n && seen[answer]) ++answer;
-              free(seen);
-              return answer;
-          }
-      - type: bullets
-        items:
-          - 时间O(n)，额外空间O(n)；空数组答案为1。
-          - a=[1,2,3]时答案为4，不访问seen[4]。
-  - type: content
-    title: 最小缺失正整数的完整思想段
-    blocks:
-      - type: bullets
-        items:
-          - n个元素不可能包含1至n+1的全部n+1个不同正整数。
-          - 建立seen[1…n]，只记录输入中处于该范围的值。
-          - 从1到n找到首个未标记值，全部已标记则返回n+1。
-          - 初始化、输入扫描、答案查找各至多线性，总时间O(n)。
-  - type: content
-    kicker: 算法补缺
-    title: 批量删除不必每删一次就搬移
-    blocks:
-      - type: bullets
-        items:
-          - 任务：删除闭区间[lo,hi]内的值，保留其他元素的原有次序。
-          - read读取原数组；write指向下一个保留位置。
-          - 读到应保留的值才写入，最后返回write作为新长度。
-          - 有效结果是a[0…write−1]；尾部旧值无需清零。
-  - type: content
-    kicker: 过程推演
-    title: 读写指针不会覆盖尚未读取的值
-    blocks:
-      - type: note
-        text: 从 [2,7,3,2,5,1] 中删除值在闭区间 [2,4] 内的元素。
-      - type: table
-        head:
-          - 读下标与值
-          - 动作
-          - 处理后的 write
-          - 有效前缀
-        rows:
-          - - '0: 2'
-            - 跳过
-            - '0'
-            - 空
-          - - '1: 7'
-            - a[0]=7
-            - '1'
-            - '7'
-          - - '2: 3'
-            - 跳过
-            - '1'
-            - '7'
-          - - '3: 2'
-            - 跳过
-            - '1'
-            - '7'
-          - - '4: 5'
-            - a[1]=5
-            - '2'
-            - 7,5
-          - - '5: 1'
-            - a[2]=1
-            - '3'
-            - 7,5,1
-  - type: content
-    title: read=4时，写入位置仍在已读区域
-    blocks:
-      - type: diagram
-        nodes:
-          - id: a0
-            text: '7'
-            x: 10
-            'y': 50
-            shape: rect
-            highlight: true
-          - id: a1
-            text: '7'
-            x: 26
-            'y': 50
-            shape: rect
-          - id: a2
-            text: '3'
-            x: 42
-            'y': 50
-            shape: rect
-          - id: a3
-            text: '2'
-            x: 58
-            'y': 50
-            shape: rect
-          - id: a4
-            text: '5'
-            x: 74
-            'y': 50
-            shape: rect
-            highlight: true
-          - id: a5
-            text: '1'
-            x: 90
-            'y': 50
-            shape: rect
-        edges: []
-        labels:
-          - text: 下标0
-            x: 10
-            'y': 78
-          - text: write=1
-            x: 26
-            'y': 18
-          - text: read=4
-            x: 74
-            'y': 18
-          - text: 0号已保留
-            x: 13
-            'y': 95
-          - text: 1至3号旧值无效
-            x: 44
-            'y': 95
-          - text: 4至5号尚未读取
-            x: 82
-            'y': 95
-        caption: 本轮把5写到1号格，然后write变2，read继续向右。
-      - type: bullets
-        items:
-          - write≤read，覆盖的格子已经读过。
-          - 按输入顺序追加到有效前缀，保留元素的次序不变。
-  - type: content
-    kicker: 算法补缺
-    title: 稳定删除区间值的代码
-    blocks:
-      - type: code
-        text: |
-          int RemoveRange(int a[], int n, int lo, int hi){
-              int write=0;
-              for(int read=0; read<n; ++read)
-                  if(a[read]<lo || a[read]>hi)
-                      a[write++]=a[read];
-              return write;
-          }
-      - type: bullets
-        items:
-          - 前提lo≤hi；时间O(n)，额外空间O(1)，保留次序不变。
-  - type: content
-    title: 稳定压缩的思想与工作量
-    blocks:
-      - type: bullets
-        items:
-          - 用read扫描输入，write表示已保留元素数。
-          - 若当前值在删除区间外，将其写入a[write]并增加write。
-          - 扫描结束返回write，a[0…write−1]就是保持原次序的结果。
-          - read走n次，每次至多一次写入，时间O(n)、空间O(1)。
-  - type: content
-    kicker: 算法补缺
-    title: 有序去重也可以维护一个有效前缀
-    blocks:
-      - type: code
-        text: |
-          int UniqueSorted(int a[], int n){
-              if(n==0) return 0;
-              int write=1;
-              for(int read=1; read<n; ++read)
-                  if(a[read]!=a[write-1])
-                      a[write++]=a[read];
-              return write;
-          }
-      - type: bullets
-        items:
-          - '[1,1,2,2,2,4] → 有效前缀[1,2,4]，返回3。'
-  - type: content
-    kicker: 算法补缺
-    title: 无序有界去重需要两类状态
-    blocks:
-      - type: bullets
-        items:
-          - 输入无序，且保证0≤a[i]≤M；保留每个值第一次出现的次序。
-          - seen[x]：x以前是否出现；write：已经保留的元素数。
-          - 若seen[x]为假：a[write++]=x，并把seen[x]置真。
-          - 时间O(n+M)，额外空间O(M)；原数组允许原地修改。
-  - type: content
-    title: 先排序再去重会改变首次出现的顺序
-    blocks:
-      - type: table
-        head:
-          - 输入与要求
-          - 所得结果
-          - 是否满足
-        rows:
-          - - '[3,1,3,2,1]，保留首次出现次序'
-            - '[3,1,2]'
-            - 题目要求
-          - - 排序后再去重
-            - '[1,2,3]'
-            - 顺序改变
-          - - 只与前一个保留值比较
-            - '[3,1,3,2,1]'
-            - 漏掉非相邻重复值
-      - type: bullets
-        items:
-          - 有界标记记录全体已见值，读写指针维护原次序。
-  - type: content
-    kicker: 算法补缺
-    title: 两端指针依靠有序条件排除候选
-    blocks:
-      - type: bullets
-        items:
-          - 输入非递减数组，找i<j，使a[i]+a[j]=target。
-          - left=0，right=n−1；只在left<right时比较。
-          - 和太小：固定left已不可能成功，left前进。
-          - 和太大：固定right已不可能成功，right后退。
-  - type: content
-    kicker: 过程推演
-    title: 从两端开始，逐次排除不可能的位置
-    blocks:
-      - type: bullets
-        items:
-          - 数组[1,2,4,7,9,11]；下标从0开始。
-      - type: table
-        head:
-          - 目标
-          - left值
-          - right值
-          - 和
-          - 动作
-        rows:
-          - - '13'
-            - '1'
-            - '11'
-            - '12'
-            - left前进
-          - - '13'
-            - '2'
-            - '11'
-            - '13'
-            - 返回下标(1,5)
-          - - '10'
-            - '1'
-            - '11'
-            - '12'
-            - right后退
-          - - '10'
-            - '1'
-            - '9'
-            - '10'
-            - 返回下标(0,4)
-  - type: content
-    kicker: 算法补缺
-    title: 移动一端的理由要能说完整
-    blocks:
-      - type: bullets
-        items:
-          - 和太小：对任意j≤right，有a[left]+a[j]≤当前和<target。
-          - 和太大：对任意i≥left，有a[i]+a[right]≥当前和>target。
-          - 没有有序条件时，上述排除理由不成立。
-          - 若先排序，时间和原下标的维护都要重新分析。
-  - type: content
-    title: 无序数组会使两端排除漏掉正确答案
-    blocks:
-      - type: diagram
-        nodes:
-          - id: a0
-            text: '3'
-            x: 20
-            'y': 50
-            shape: rect
-            highlight: true
-          - id: a1
-            text: '2'
-            x: 50
-            'y': 50
-            shape: rect
-          - id: a2
-            text: '4'
-            x: 80
-            'y': 50
-            shape: rect
-            highlight: true
-        edges: []
-        labels:
-          - text: left=0
-            x: 20
-            'y': 18
-          - text: right=2
-            x: 80
-            'y': 18
-          - text: 目标和6
-            x: 50
-            'y': 84
-        caption: 真实解为下标(1,2)，即2+4=6。
-      - type: bullets
-        items:
-          - 首轮3+4=7，照搬有序规则会错误排除右端4。
-          - 余下3和2不能凑6，最终漏掉已有答案。
-  - type: content
-    kicker: 算法补缺
-    title: 两端指针的代码
-    blocks:
-      - type: code
-        text: |
-          bool TwoSumSorted(const int a[], int n, long long target,
-                            int &i, int &j){
-              int left=0, right=n-1;
-              while(left<right){
-                  long long sum=(long long)a[left]+a[right];
-                  if(sum==target){ i=left; j=right; return true; }
-                  if(sum<target) ++left; else --right;
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "MissingPositive · C 风格完整实现"
+            tag: "O(n) 时间 · O(n) 空间"
+            highlight_lines: [2, 6, 8]
+            text: |
+              int MissingPositive(const int a[], int n){
+                  bool *seen=(bool*)malloc((n+1)*sizeof(bool));
+                  if(seen==NULL) return -1;
+                  for(int x=0; x<=n; ++x) seen[x]=false;
+                  for(int i=0; i<n; ++i)
+                      if(a[i]>=1 && a[i]<=n) seen[a[i]]=true;
+                  int answer=1;
+                  while(answer<=n && seen[answer]) ++answer;
+                  free(seen);
+                  return answer;
               }
-              return false;
-          }
+        right:
+          - type: section
+            beat: 2
+            title: 按执行顺序盯住三行
+            items:
+              - "**第 2 行**：开 `n + 1` 格，使合法下标正好覆盖 `1..n`；随后清零。"
+              - "**第 6 行**：先判断 `1 <= a[i] <= n`，再访问 `seen[a[i]]`。"
+              - "**第 8 行**：`answer <= n` 写在 `&&` 前面，全满时靠短路防越界读 `seen[n+1]`。"
+
   - type: content
-    title: 两端求和题的完整思想与复杂度
+    kicker: 方法一 · 考场写法
+    title: 最小缺失正整数：算法思想、复杂度与考场保底
     blocks:
-      - type: bullets
+      - type: section
+        beat: 1
+        title: 算法思想与复杂度（清晰写给阅卷老师）
+        divider: true
         items:
-          - 在非递减数组中，从left=0、right=n−1开始。
-          - 和小于目标时排除left，大于目标时排除right，相等即返回下标。
-          - 排除依据：固定被舍弃端点，与其余候选组合都不能达到目标。
-          - 每次失败比较使right−left减1，最多n−1轮，辅助空间O(1)。
+          - "**思路**：答案必在 `1..n+1` 内；开容量 `n + 1` 的布尔数组 `seen` 标记落在 `1..n` 的值，再从 `1` 起找首个未标记整数。"
+          - "**时间复杂度**：初始化 `O(n)` + 扫描 `O(n)` + 查找 `O(n)` → 总时间 **`O(n)`**。"
+          - "**空间复杂度**：辅助标记数组 `seen` → **`O(n)`**；空数组 `n = 0` 自动返回 `1`。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 考场实务建议
+        items:
+          - "802 考伪代码不会因漏判空或漏 `free` 一棒子打死，但顺手写全并补简短注释更稳妥。"
+          - "实在想不到 `O(n)` 标记法时，先排序再顺序扫描（`O(n log n)`）写清思路也能保底拿分。"
+
   - type: content
-    kicker: 算法补缺
-    title: 读题时怎样决定用哪一种方法
+    kicker: 方法二 · 读写指针
+    title: 原地保序删除区间 [lo, hi]：为什么不用逐个左移？
+    blocks:
+      - type: banner
+        beat: 1
+        style: slate
+        badge: 问题与痛点
+        text: "删掉无序数组中落在 `[lo, hi]` 的元素并保原序：每删一个就整体左移一格会退化到 `O(n²)`。"
+      - type: table
+        beat: 2
+        font_size: 16
+        col_ratios: [1.5, 2.8, 1.4, 2.3]
+        head: ["read : 值", "动作（示例 [2,7,3,2,5,1] 删 [2,4]）", "write", "当前有效前缀"]
+        rows:
+          - ["`0 : 2`", "落在 `[2, 4]`，跳过", "`0`", "空"]
+          - ["`1 : 7`", "保留，写入 `a[0] = 7`", "`1`", "`7`"]
+          - ["`2 : 3`", "落在 `[2, 4]`，跳过", "`1`", "`7`"]
+          - ["`3 : 2`", "落在 `[2, 4]`，跳过", "`1`", "`7`"]
+          - ["`4 : 5`", "保留，写入 `a[1] = 5`", "`2`", "`7, 5`"]
+          - ["`5 : 1`", "保留，写入 `a[2] = 1`", "`3`", "`7, 5, 1`"]
+        highlight_rows: [2, 5, 6]
+
+  - type: content
+    kicker: 方法二 · 核心不变量
+    title: 为什么 write 永远不会覆盖尚未读取的元素？
+    blocks:
+      - type: diagram
+        beat: 1
+        title: "扫描到 read = 4 瞬间：write = 1 仍停在已经读过的安全区内"
+        h: 2.35
+        nodes:
+          - {id: a0, text: "0: 7", x: 10, y: 48, shape: rect, highlight: true}
+          - {id: a1, text: "1: 7", x: 26, y: 48, shape: rect, highlight: amber}
+          - {id: a2, text: "2: 3", x: 42, y: 48, shape: rect, highlight: muted}
+          - {id: a3, text: "3: 2", x: 58, y: 48, shape: rect, highlight: muted}
+          - {id: a4, text: "4: 5", x: 74, y: 48, shape: rect, highlight: true}
+          - {id: a5, text: "5: 1", x: 90, y: 48, shape: rect}
+        labels:
+          - {text: "write = 1（待写入安全区）", x: 26, y: 12, style: amber}
+          - {text: "read = 4（当前扫描）", x: 74, y: 86, style: green}
+      - type: section
+        beat: 2
+        title: 用大白话记住这个不变量
+        items:
+          - "每轮循环 `read` 必然加 `1`，而 `write` 只有在决定保留时才加 `1` → 恒有 **`write <= read`**。"
+          - "写指针永远追不上读指针，因此绝不会覆盖后面尚未读到的元素。"
+          - "只需一趟扫描：时间复杂度 **`O(n)`**，辅助空间 **`O(1)`**，且保持原相对次序。"
+
+  - type: content
+    kicker: 方法二 · 代码对照
+    title: 区间删除与有序去重：理解同一套读写思路
+    blocks:
+      - type: split
+        ratios: [0.50, 0.50]
+        left:
+          - type: code
+            beat: 1
+            h: 2.65
+            title: "RemoveRange · 原地保序删 [lo, hi]"
+            tag: "O(n) · O(1)"
+            highlight_lines: [5, 6]
+            text: |
+              // n>=0，lo<=hi；返回有效前缀长度
+              int RemoveRange(int a[], int n, int lo, int hi){
+                  int write=0;
+                  for(int read=0; read<n; ++read)
+                      if(a[read]<lo || a[read]>hi)
+                          a[write++]=a[read];
+                  return write;
+              }
+          - type: section
+            beat: 1
+            font_size: 16
+            items:
+              - "直接写**保留条件**（区间之外才留），比写删除条件更直白。"
+              - "循环结束返回新长度 `write`。"
+        right:
+          - type: code
+            beat: 2
+            h: 2.65
+            title: "UniqueSorted · 非递减数组原地去重"
+            tag: "O(n) · O(1)"
+            highlight_lines: [3, 6]
+            text: |
+              // 输入为非递减数组，n>=0
+              int UniqueSorted(int a[], int n){
+                  if(n==0) return 0;
+                  int write=1;
+                  for(int read=1; read<n; ++read)
+                      if(a[read]!=a[write-1])
+                          a[write++]=a[read];
+                  return write;
+              }
+          - type: section
+            beat: 2
+            font_size: 16
+            items:
+              - "**先拦空表**：`n == 0` 返回 `0`，否则 `write = 1` 起步越界。"
+              - "只与有效前缀尾 `a[write - 1]` 比较，不等才写入。"
+
+  - type: content
+    kicker: 方法组合 · 变式辨析
+    title: 无序有界去重：为什么不能先排序再去重？
     blocks:
       - type: table
-        head:
-          - 题目条件
-          - 优先考虑
-          - 额外核对
+        beat: 1
+        font_size: 16
+        col_ratios: [3.2, 2.2, 2.6]
+        head: ["做法（输入 [3, 1, 3, 2, 1]，要求保首次顺序）", "得到结果", "是否满足"]
         rows:
-          - - 值域可控，需记录出现
-            - 标记表
-            - 范围、初始化代价
-          - - 原地保留，相对次序不变
-            - 读写指针
-            - 写入不越过读取
-          - - 已有序，比较可排除一端
-            - 两端指针
-            - 移动理由、位置是否不同
-  - type: content
-    kicker: 算法补缺
-    title: 课后练习：无序有界去重
-    blocks:
-      - type: bullets
+          - ["题目目标：保留每个值第一次出现的顺序", "`[3, 1, 2]`", "**符合要求**"]
+          - ["先排序，再套用 `UniqueSorted`", "`[1, 2, 3]`", "原顺序被破坏"]
+          - ["不排序，只和前一个保留值比较", "`[3, 1, 3, 2, 1]`", "漏掉非相邻重复"]
+        highlight_rows: [1]
+        error_rows: [2, 3]
+      - type: section
+        beat: 2
+        title: 把前两种思路自然结合起来（已知 0 <= a[i] <= M）
         items:
-          - a[0…n−1]的值都在0…M中，原地去重，保留首次出现次序。
-          - 函数返回新长度；辅助数组允许使用。
-          - 例：[3,1,3,0,2,1,0] → [3,1,0,2]。
-          - 写思想、代码及时间和空间复杂度。
+          - "`seen[x]` 负责记某个值历史上是否出现过（拦住非相邻重复）。"
+          - "`write` 指针只把**首次出现**的元素原地前移（保住原先后顺序）。"
+          - "时间复杂度 **`O(n + M)`**，辅助空间 **`O(M)`**（课后练习亲手写完整代码）。"
+
   - type: content
-    kicker: 算法补缺
-    title: 参考答案：初始化与原地保留
+    kicker: 方法三 · 两端指针
+    title: 有序数组两数之和：题意与双端缩界推演
     blocks:
-      - type: code
-        text: |
-          int UniqueBounded(int a[], int n, int M){
-              bool *seen=(bool*)malloc((M+1)*sizeof(bool));
-              if(seen==NULL) return -1;
-              for(int x=0; x<=M; ++x) seen[x]=false;
-              int write=0;
-              for(int read=0; read<n; ++read){
-                  int x=a[read];
-                  if(!seen[x]){ a[write++]=x; seen[x]=true; }
+      - type: section
+        beat: 1
+        h: 1.25
+        items:
+          - "输入**非递减有序数组** `a[0..n-1]`，找两个不同下标 `i < j` 使 `a[i] + a[j] == target`。"
+          - "初始 `left = 0, right = n - 1`，和偏小则 `++left`，和偏大则 `--right`（示例 `[1, 2, 4, 7, 9, 11]`）。"
+      - type: table
+        beat: 2
+        font_size: 16
+        col_ratios: [1.2, 1.5, 1.6, 1.1, 2.6]
+        head: ["目标", "a[left]", "a[right]", "当前和", "动作"]
+        rows:
+          - ["`13`", "`1`（下标 0）", "`11`（下标 5）", "`12`", "太小 → `++left`"]
+          - ["`13`", "`2`（下标 1）", "`11`（下标 5）", "`13`", "**命中，返回 (1, 5)**"]
+          - ["`10`", "`1`（下标 0）", "`11`（下标 5）", "`12`", "太大 → `--right`"]
+          - ["`10`", "`1`（下标 0）", "`9`（下标 4）", "`10`", "**命中，返回 (0, 4)**"]
+        highlight_rows: [2, 4]
+
+  - type: content
+    kicker: 方法三 · 考场得分点
+    title: 算法思想怎么写：为什么每步能安全排除一整端？
+    blocks:
+      - type: section
+        beat: 1
+        title: 情况一：当 a[left] + a[right] < target 时
+        items:
+          - "因数组非递减，`a[right]` 已经是当前区间里最大的数。"
+          - "对任意 `j <= right` 都有 `a[left] + a[j] <= a[left] + a[right] < target`，说明 `left` 配当前任何数都凑不够 → **安全排除 `left`**，执行 `++left`。"
+      - type: section
+        beat: 2
+        title: 情况二：当 a[left] + a[right] > target 时
+        items:
+          - "`a[left]` 已经是当前区间里最小的数，对任意 `i >= left` 都有 `a[i] + a[right] >= sum > target`。"
+          - "说明 `right` 配当前任何数都偏大 → **安全排除 `right`**，执行 `--right`。"
+      - type: banner
+        beat: 2
+        style: red
+        badge: 唯一前提
+        text: "上述两句排除推理**完全依赖非递减有序**，无序数组绝不能直接套用。"
+
+  - type: content
+    kicker: 方法三 · 反例排雷
+    title: 无序数组用两端指针，第一轮就会漏掉正解
+    blocks:
+      - type: diagram
+        beat: 1
+        title: "反例：无序数组 [3, 2, 4]，目标 target = 6（真实解在下标 1 和 2：2 + 4 = 6）"
+        h: 2.25
+        nodes:
+          - {id: n0, text: "0: 3", x: 24, y: 50, shape: rect, highlight: amber}
+          - {id: n1, text: "1: 2", x: 50, y: 50, shape: rect, highlight: true}
+          - {id: n2, text: "2: 4", x: 76, y: 50, shape: rect, highlight: red}
+        labels:
+          - {text: "left = 0", x: 24, y: 12, style: amber}
+          - {text: "真实解 (1, 2)", x: 63, y: 88, style: green}
+          - {text: "首轮 3+4=7>6，误排 right=2", x: 76, y: 12, style: red}
+      - type: split
+        ratios: [0.50, 0.50]
+        left:
+          - type: section
+            beat: 2
+            style: red
+            title: 为什么漏掉正解？
+            font_size: 16
+            items:
+              - "首轮 `3 + 4 = 7 > 6` 把右端 `4` 排除，`right` 退到下标 `1` 的 `2`。"
+              - "次轮 `3 + 2 = 5 < 6`，`++left` 后相遇退出，正解 `2 + 4` 被错过。"
+        right:
+          - type: section
+            beat: 2
+            style: amber
+            title: 原题无序想“先排序再双指针”注意两件事
+            font_size: 16
+            items:
+              - "总时间复杂度变为 **`O(n log n)`**（排序主导），不再是 `O(n)`。"
+              - "若要求返回原下标，排序前必须连同原下标一起保存。"
+
+  - type: content
+    kicker: 方法三 · 代码实现
+    title: TwoSumSorted：完整代码、边界与复杂度证明
+    blocks:
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            beat: 1
+            title: "TwoSumSorted · 完整实现"
+            tag: "O(n) 时间 · O(1) 空间"
+            highlight_lines: [4, 5]
+            text: |
+              bool TwoSumSorted(const int a[], int n,
+                                long long target, int &i, int &j){
+                  int left=0, right=n-1;
+                  while(left<right){
+                      long long sum=(long long)a[left]+a[right];
+                      if(sum==target){ i=left; j=right; return true; }
+                      if(sum<target) ++left; else --right;
+                  }
+                  return false;
               }
+        right:
+          - type: section
+            beat: 2
+            title: 写代码时盯住三处细节
+            items:
+              - "**`left < right`**：严格小于，保证两下标不同（允许值相同，如 `[3,3]`）；`n <= 1` 自动返 `false`。"
+              - "**强转 `long long`**：防两个大 `int` 相加溢出，写上并加简短注释更严谨。"
+              - "**复杂度证明**：每次未命中使 `right - left` 减 `1`，最多 `n - 1` 轮 → 时间 **`O(n)`**，空间 **`O(1)`**。"
+
   - type: content
-    kicker: 算法补缺
-    title: 参考答案：返回与复杂度
+    kicker: 全课汇总
+    title: 读题时怎样决定用哪一种数组扫描方法
     blocks:
-      - type: code
-        text: |2
-              free(seen);
-              return write;
-          }
-      - type: bullets
+      - type: table
+        beat: 1
+        bold_col0: true
+        font_size: 16
+        col_ratios: [1.7, 2.8, 3.5, 2.0]
+        head: ["方法", "适用场景", "考场最容易漏掉的细节", "时间 / 空间"]
+        rows:
+          - ["标记数组", "值域可控 `0..M`，判出现与否", "先判范围再下标；初始化 `O(M)` 计入时间", "`O(n+M)` / `O(M)`"]
+          - ["读写指针", "原地删改或去重，且保原次序", "写保留条件；`write<=read`；有序去重拦空表", "`O(n)` / `O(1)`"]
+          - ["两端指针", "数组非递减有序，双端缩界", "写清排除理由；严格 `left<right`；防溢出", "`O(n)` / `O(1)`"]
+      - type: banner
+        beat: 1
+        style: green
+        badge: 读题三问
+        text: "值域有界吗？数组有序吗？需要保原序吗？先问清这三点，再落笔写思路。"
+
+  - type: content
+    kicker: 课后练习
+    title: 综合手写：无序有界数组原地保序去重
+    blocks:
+      - type: section
+        beat: 1
+        title: 题目要求（组合运用“标记数组 + 读写指针”）
         items:
-          - 返回有效前缀长度；保留第一次出现的顺序。
-          - 时间O(n+M)，额外空间O(M)。
-          - 前提n≥0、M≥0且0≤a[i]≤M；空数组返回0。
+          - "给定无序整型数组 `a[0..n-1]`，满足 **`0 <= a[i] <= M`**。"
+          - "要求**原地去重**，保留每个不同值第一次出现的相对次序，返回去重后的新长度（允许辅助数组）。"
+          - "验证样例：`[3, 1, 3, 0, 2, 1, 0]`（`M = 3`）→ 有效前缀 `[3, 1, 0, 2]`，返回 **`4`**。"
+      - type: card
+        beat: 1
+        style: slate
+        title: 课后白纸自测四件事（答案见下一页）
+        items:
+          - "1. 写清算法思想（`seen` 与 `write` 各管什么）；2. 完整函数 `UniqueBounded(int a[], int n, int M)`；"
+          - "3. 初始化覆盖 `0..M` 共 `M + 1` 格并 `free`；4. 写出用 `n` 和 `M` 表示的时间与空间复杂度。"
+
+  - type: content
+    kicker: 参考答案
+    title: 课后练习参考答案：无序有界去重
+    blocks:
+      - type: split
+        ratios: [0.58, 0.42]
+        left:
+          - type: code
+            title: "UniqueBounded · 完整参考代码"
+            tag: "O(n+M) · O(M)"
+            highlight_lines: [3, 9]
+            text: |
+              // n>=0，M>=0，0<=a[i]<=M；失败返回-1
+              int UniqueBounded(int a[], int n, int M){
+                  bool *seen=(bool*)malloc((M+1)*sizeof(bool));
+                  if(seen==NULL) return -1;
+                  for(int x=0; x<=M; ++x) seen[x]=false;
+                  int write=0;
+                  for(int read=0; read<n; ++read){
+                      int x=a[read];
+                      if(!seen[x]){ a[write++]=x; seen[x]=true; }
+                  }
+                  free(seen);
+                  return write;
+              }
+        right:
+          - type: section
+            title: 核对要点
+            items:
+              - "**思想**：用 `seen[0..M]` 标记首次出现，`write` 维护有效前缀；仅首次遇到时写入 `a[write++]` 并置真。"
+              - "**边界**：分配 `M + 1` 格覆盖 `0`；`n = 0` 返回 `0`；结束释放 `seen`。"
+              - "**复杂度**：初始化 `O(M)` + 扫描 `O(n)` → 时间 **`O(n + M)`**，空间 **`O(M)`**。"

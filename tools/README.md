@@ -24,6 +24,7 @@
 | 分析候选课件的动画计划 | `python -B tools/anim_plan.py <候选.pptx> --verbose`，只读分析PPT，可用 `--json` 另存计划 |
 | 向候选副本写入动画 | `python -B tools/apply_anim.py <候选副本.pptx>` 会改写传入文件的动画，`--dry` 可先预览计划，`--only 5,7,9` 可限定页码 |
 | C2-B-pro旧构建来源和只读结构检查 | [c2b](c2b/)，先读[当前文件依据](../课程/课件/C2/C2-B-pro/当前文件依据.md) |
+| AI 录课与试卷讲解 | [分段配音、画面导出与合成](ai_lecture/README.md) · [本地资产归档](../课程/AI录课/归档与复跑.md) |
 | 主讲视频转写 | `transcribe.py` |
 
 `check.js`会调用渲染器覆盖PPT。C3和已手改课件的版本核对使用对应只读工具。动画写入工具只对临时区候选副本使用，现行PPT中主讲已调整的动画以实际放映为准。
