@@ -9,6 +9,7 @@
 | 当前C3与2027押题交付核对 | `python -B tools/verify_current_delivery.py`，用Python标准库只读检查现行讲稿、课件与动画清单、试卷及备课材料 |
 | 六套卷蓝图一致性核对 | `python tools/exam_blueprint.py` |
 | 冲刺合集PDF生成与代码验证 | `python -B tools/build_sprint_collection.py`；`python -B tools/verify_sprint_collection.py`（需要g++，可用`--compiler`指定路径） |
+| 历年真题详细解析与勘误 PDF 构建 | `python -B tools/build_past_exam_pdf.py <源稿.md> <候选.pdf>`，需要 Pygments、PyMuPDF 和 Chromium 浏览器；[构建与核对说明](../资料/重邮802真题/历年真题详细解析/README.md) |
 | 旧设计种子验算（当前部分输入绑定已失效） | `verify_exam_seeds.py`；保留作历史核验来源，不自动重绑定 |
 | 六套卷成品及MD生成 | `build_exam_papers.py`、`build_exam_answers.py`及配图脚本 |
 | 登记新路径下的交付清单，不生成ZIP | `python tools/package_exam_delivery.py` |
